@@ -52,7 +52,7 @@ public partial class HotfixView : UserControl
         else
         {
             LblServer.Text = "Unavailable";
-            ShowResult("The server didn't accept the request, which is common right after a new version. Start the game until it offers a download, stop that download, close the game, then check again.", "#FF9C8F");
+            ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#F3D78E");
             App.Logger.Info($"Server revision unavailable: {live.ErrorMessage}");
         }
         return live;

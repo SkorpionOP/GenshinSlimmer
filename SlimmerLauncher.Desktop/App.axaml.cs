@@ -7,7 +7,7 @@ namespace SlimmerLauncher;
 
 public partial class App : Application
 {
-    public static MainWindow? MainWin { get; private set; }
+    public static MainWindow? MainWin { get; internal set; }
     public static LogService Logger { get; } = new();
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -16,7 +16,7 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = MainWin = new MainWindow();
+            desktop.MainWindow = new MainWindow();
         }
         base.OnFrameworkInitializationCompleted();
     }

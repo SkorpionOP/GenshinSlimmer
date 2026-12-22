@@ -1,3 +1,6 @@
+using Avalonia.Interactivity;
+using Avalonia.VisualTree;
+using SlimmerLauncher.Views;
 // Self-contained checks for the shared engine on a throw-away fake install.
 //   dotnet run                       offline checks
 //   dotnet run -- --live             also runs a real (tiny) update against HoYoverse's CDN
@@ -118,7 +121,7 @@ try
     if (args.Contains("--live")) await LiveUpdate();
     if (args.Contains("--patch")) await LivePatch();
     int shots = Array.IndexOf(args, "--shots");
-    if (shots >= 0) Screenshots(args[shots + 1]);
+    if (shots >= 0) Screenshots(args[shots + 1], Array.IndexOf(args, "--inspect") is >= 0 and var at ? args[at + 1] : null);
 }
 finally
 {
@@ -240,7 +243,7 @@ async Task LivePatch()
     Console.WriteLine($"      live patch took {sw.Elapsed.TotalSeconds:F0}s");
 }
 
-void Screenshots(string dir)
+void Screenshots(string dir, string? inspect = null)
 {
     Directory.CreateDirectory(dir);
     CreateInstall("7.2.0");
@@ -276,6 +279,77 @@ void Screenshots(string dir)
     Shoot("5-play-small", 600);
     w.ShowPage(1);
     Shoot("6-space-small", 600);
+    w.Width = 1080; w.Height = 780;
+
+    if (inspect != null)
+    {
+        // Read-only look at a real install: scan it and ask for the live revision. No button that writes is pressed.
+        w.SetGamePath(inspect);
+        w.ShowPage(0); Shoot("real-play", 6000);
+        w.ShowPage(1); Shoot("real-space", 500);
+        w.ShowPage(2);
+        w.GetVisualDescendants().OfType<Button>().First(b => b.Name == "BtnCheck").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Shoot("real-hotfixes", 12000);
+        w.Close();
+        return;
+    }
+
+    // Click through the real buttons.
+    if (w.GamePath != game) throw new InvalidOperationException("Refusing to click: the window is not showing the test install.");
+    T Find<T>(string name) where T : Control => w.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
+    void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+    bool Wait(Func<bool> done, int seconds = 20)
+    {
+        var until = Stopwatch.StartNew();
+        while (!done() && until.Elapsed.TotalSeconds < seconds) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
+        return done();
+    }
+    string? Answer(string? button, string? shot = null)
+    {
+        if (!Wait(() => w.OwnedWindows.Count > 0)) return null;
+        var d = w.OwnedWindows[0];
+        for (int i = 0; i < 10; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
+        if (shot != null) using (var frame = d.CaptureRenderedFrame()) frame?.Save(Path.Combine(dir, shot + ".png"));
+        string title = d.Title!;
+        Click(d.GetVisualDescendants().OfType<Button>().First(b => (string?)b.Content == button));
+        Wait(() => w.OwnedWindows.Count == 0);
+        return title;
+    }
+    long Size(string name) => new FileInfo(Path.Combine(video, name)).Length;
+    bool SpaceReady() => Find<SpaceView>("SpacePage").IsEnabled;
+
+    Find<ListBox>("Traveler").SelectedIndex = 2;
+    Click(Find<Button>("BtnRemove"));
+    Check(Answer("Cancel", "7-confirm")?.StartsWith("Remove ") == true && Wait(SpaceReady) && Size("Cs_LiYue_1.usm") > 0, "cancelling the prompt removes nothing");
+    Shoot("8-after-cancel", 800);
+    Check(Find<ListBox>("Traveler").SelectedIndex == 2, "selection survives a rescan");
+    Click(Find<Button>("BtnRemove"));
+    Answer("Remove");
+    Check(Wait(() => SpaceReady() && Size("Cs_LiYue_1.usm") == 0), "Remove empties the ticked files");
+    Shoot("9-removed", 1500);
+    Check(Size("Cs_Fontaine_Boy.usm") == 0 && Size("Cs_AQ7033_Extra.usm") > 0, "unticked Snezhnaya 7.3 is kept");
+
+    var menu = ((MenuFlyout)Find<Button>("BtnMore").Flyout!).Items.OfType<MenuItem>().First(m => ((string)m.Header!).StartsWith("Restore"));
+    menu.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+    Check(Answer("Restore")?.StartsWith("Restore ") == true && Wait(() => SpaceReady() && !File.Exists(Path.Combine(video, "Cs_LiYue_1.usm"))) && Size("Cs_AQ7033_Extra.usm") > 0,
+        "Restore clears only the empty files");
+
+    w.ShowPage(2);
+    Click(Find<Button>("BtnCheck"));
+    Check(Wait(() => Find<Button>("BtnCheck").IsEnabled && Find<TextBlock>("LblResult").IsVisible, 40), $"hotfix check answers: {Find<TextBlock>("LblServer").Text}");
+    Shoot("10-hotfix-checked", 400);
+
+    w.ShowPage(0);
+    Check(Wait(() => Find<Border>("PnlUpdate").IsVisible), "update offered");
+    Click(Find<Button>("BtnUpdate"));
+    Check(Wait(() => ((string)Find<Button>("BtnUpdate").Content!).StartsWith("Download "), 60), $"update size shown: {Find<Button>("BtnUpdate").Content}");
+    Shoot("11-update-size", 400);
+
+    bool refused = false;
+    try { GameGuard.RequireFreeSpace(game, new UpdatePlan { Operations = [new UpdateAssetOperation { RelativePath = "x", TargetMd5 = "", CategoryField = "game", OperationKind = "Patch", TargetSize = 1L << 50 }] }); }
+    catch (IOException) { refused = true; }
+    Check(refused, "an update that doesn't fit on the disk is refused");
+    w.Close();
 }
 
 sealed class CancelWhenApplying(CancellationTokenSource cts) : IProgress<UpdateProgressReport>

@@ -44,6 +44,23 @@ jobs:
           cat "$HOME/Library/Application Support/SlimmerLauncher/slimmer.log"
           pkill -x SlimmerLauncher
 
+      # Apple Silicon runners are often queued for a long time, so the Intel job builds that bundle too.
+      - name: Cross-build the Apple Silicon bundle
+        if: matrix.arch == 'x64'
+        run: |
+          mv SlimmerLauncher.Desktop/dist dist-x64
+          bash SlimmerLauncher.Desktop/build-app.sh arm64
+          mkdir check && ditto -x -k SlimmerLauncher.Desktop/dist/*.zip check
+          codesign --verify --deep --strict check/SlimmerLauncher.app
+          file check/SlimmerLauncher.app/Contents/MacOS/SlimmerLauncher | grep arm64
+          mv SlimmerLauncher.Desktop/dist dist-arm64 && mv dist-x64 SlimmerLauncher.Desktop/dist
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'x64'
+        with:
+          name: SlimmerLauncher-macos-arm64-cross
+          path: dist-arm64/*.zip
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

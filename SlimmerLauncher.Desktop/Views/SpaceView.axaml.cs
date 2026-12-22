@@ -44,6 +44,7 @@ public partial class SpaceView : UserControl
         BtnRecommended.IsEnabled = BtnMore.IsEnabled = Traveler.IsEnabled = _install.IsValid;
         LblSummary.Text = !_install.IsValid ? "Choose the game folder on the Play tab first."
             : files.Count == 0 ? "Tick what you want to remove."
+            : bytes == 0 ? "Everything you ticked is already removed."
             : $"{files.Count(f => StorageScan.SizeOf(f) > 0)} files selected";
 
         // Mirror the two Traveler rows in the switch above the list.

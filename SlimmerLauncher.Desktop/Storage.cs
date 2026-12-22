@@ -32,7 +32,7 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
     public string Detail { get; } = IdOf(row) switch
     {
         "Mondstadt" => "Prologue, Venti, Stormterror",
-        "Snezhnaya72" => "Keep these until you have played up to 7.2",
+        "Snezhnaya72" => "Untick if you haven't finished the 7.2 story",
         "Snezhnaya73" => "Finish the 7.3 Archon Quest first",
         "Misc" => "Battle Pass, reunions, seasonal events",
         "UGC" => "Audio cache for player-made levels",

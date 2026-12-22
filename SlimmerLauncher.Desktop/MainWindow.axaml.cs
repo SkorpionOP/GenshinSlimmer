@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        App.MainWin = this;
         App.Logger.AttachDispatcher(Dispatcher.UIThread);
 
         Control[] pages = [PlayPage, SpacePage, HotfixPage, ActivityPage];
