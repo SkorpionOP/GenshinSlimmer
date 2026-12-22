@@ -2,7 +2,11 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text;
+#if WINDOWS
 using Microsoft.UI.Dispatching;
+#else
+using Avalonia.Threading;
+#endif
 
 namespace SlimmerLauncher.Services;
 
@@ -10,7 +14,11 @@ public sealed class LogService
 {
     private readonly object _fileLock = new();
     private readonly string _logFilePath;
+#if WINDOWS
     private DispatcherQueue? _uiQueue;
+#else
+    private Dispatcher? _uiQueue;
+#endif
 
     public ObservableCollection<string> Entries { get; } = [];
     public event Action<string>? EntryAdded;
@@ -22,7 +30,13 @@ public sealed class LogService
         _logFilePath = Path.Combine(dir, "slimmer.log");
     }
 
+#if WINDOWS
     public void AttachDispatcher(DispatcherQueue queue) => _uiQueue = queue;
+    private void Enqueue(Action action) => _uiQueue!.TryEnqueue(() => action());
+#else
+    public void AttachDispatcher(Dispatcher queue) => _uiQueue = queue;
+    private void Enqueue(Action action) => _uiQueue!.Post(action);
+#endif
 
     public void Info(string message)
     {
@@ -34,7 +48,7 @@ public sealed class LogService
 
         if (_uiQueue != null)
         {
-            _uiQueue.TryEnqueue(() => AddToUi(line));
+            Enqueue(() => AddToUi(line));
         }
         else
         {
@@ -44,7 +58,7 @@ public sealed class LogService
 
     public void Clear()
     {
-        if (_uiQueue != null) _uiQueue.TryEnqueue(() => Entries.Clear());
+        if (_uiQueue != null) Enqueue(() => Entries.Clear());
         else Entries.Clear();
     }
 

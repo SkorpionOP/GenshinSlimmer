@@ -15,14 +15,14 @@ public static class SlimmerEngine
 {
     public static readonly string[] VideoSearchPaths =
     [
-        @"GenshinImpact_Data\StreamingAssets\VideoAssets\StandaloneWindows64",
-        @"GenshinImpact_Data\Persistent\VideoAssets\StandaloneWindows64"
+        GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\VideoAssets\StandaloneWindows64"),
+        GamePaths.Native(@"GenshinImpact_Data\Persistent\VideoAssets\StandaloneWindows64")
     ];
 
     public static readonly string[] UgcSearchPaths =
     [
-        @"GenshinImpact_Data\StreamingAssets\AudioAssets\BeyondUGC",
-        @"GenshinImpact_Data\Persistent\AudioAssets\BeyondUGC"
+        GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\AudioAssets\BeyondUGC"),
+        GamePaths.Native(@"GenshinImpact_Data\Persistent\AudioAssets\BeyondUGC")
     ];
 
     public static readonly string[] PatternsSnezhnaya73 =
@@ -162,6 +162,7 @@ public static class SlimmerEngine
             if (!File.Exists(path)) return;
             var fi = new FileInfo(path);
             if (fi.IsReadOnly) fi.IsReadOnly = false;
+            if (!OperatingSystem.IsWindows()) return; // Deny ACLs only ever existed on NTFS
             var sec = fi.GetAccessControl();
             var rules = sec.GetAccessRules(true, true, typeof(SecurityIdentifier));
             bool modified = false;
@@ -194,6 +195,7 @@ public static class SlimmerEngine
                 foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly))
                 {
                     var fn = Path.GetFileName(file);
+                    if (GamePaths.IsMacMetadata(fn)) continue;
                     if (!MatchesAnyPattern(fn, def.Patterns)) continue;
                     if (def.ExcludePatterns.Length > 0 && MatchesAnyPattern(fn, def.ExcludePatterns)) continue;
                     matched.Add(file);
@@ -264,7 +266,7 @@ public static class SlimmerEngine
 
     public static void PurgeDownloadArtifacts(string gameRoot)
     {
-        string persistentDir = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent");
+        string persistentDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
         if (!Directory.Exists(persistentDir)) return;
 
         // PR #20 by DarRahman: remove stuck VideoAssets/*.tmp download queue
@@ -298,8 +300,8 @@ public static class SlimmerEngine
 
     public static void EnsureBaseResVersionHash(string gameRoot)
     {
-        string streamingRes = Path.Combine(gameRoot, @"GenshinImpact_Data\StreamingAssets\res_versions_streaming");
-        string persistHash = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent\base_res_version_hash");
+        string streamingRes = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\res_versions_streaming"));
+        string persistHash = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent\base_res_version_hash"));
         if (!File.Exists(streamingRes)) return;
 
         try
@@ -333,7 +335,7 @@ public static class SlimmerEngine
 
     public static bool EnsureDownloadPrefCommonRes(string gameRoot, string? scriptVersion = null)
     {
-        string dpPath = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent\DownloadPref");
+        string dpPath = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent\DownloadPref"));
         if (!File.Exists(dpPath)) return false;
 
         try
@@ -414,8 +416,8 @@ public static class SlimmerEngine
 
     public static void UpgradePersistFromRemoteOrStreaming(string gameRoot)
     {
-        string persistentDir = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent");
-        string streamingDir = Path.Combine(gameRoot, @"GenshinImpact_Data\StreamingAssets");
+        string persistentDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
+        string streamingDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets"));
         if (!Directory.Exists(persistentDir)) return;
 
         // 1. If the game already downloaded *_remote manifests from the server for the current version, promote them -> *_persist
@@ -475,13 +477,13 @@ public static class SlimmerEngine
                         saMap.TryGetValue(rn, out var saVal) && !string.Equals(md5, saVal.Md5, StringComparison.OrdinalIgnoreCase))
                     {
                         // Check if a newer hotfix block physically exists in Persistent\AssetBundles
-                        string blkDisk = Path.Combine(persistentDir, "AssetBundles", rn.Replace('/', '\\'));
+                        string blkDisk = Path.Combine(persistentDir, "AssetBundles", GamePaths.Native(rn));
                         if (File.Exists(blkDisk)) perBlockLines[rn] = l;
                         else persistOutdated = true;
                     }
                     else if (!saMap.ContainsKey(rn))
                     {
-                        string blkDisk = Path.Combine(persistentDir, "AssetBundles", rn.Replace('/', '\\'));
+                        string blkDisk = Path.Combine(persistentDir, "AssetBundles", GamePaths.Native(rn));
                         if (File.Exists(blkDisk)) perBlockLines[rn] = l;
                     }
                 }
@@ -531,8 +533,8 @@ public static class SlimmerEngine
 
     public static void EnsureStubsForMissingSlimAssets(string gameRoot)
     {
-        string persistentDir = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent");
-        string streamingDir = Path.Combine(gameRoot, @"GenshinImpact_Data\StreamingAssets");
+        string persistentDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
+        string streamingDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets"));
         string resPersist = Path.Combine(persistentDir, "res_versions_persist");
         if (!File.Exists(resPersist)) return;
 
@@ -541,10 +543,10 @@ public static class SlimmerEngine
         var missingUgc = new List<string>();
         bool hasAnyExistingStub = false;
 
-        string saVid = Path.Combine(streamingDir, @"VideoAssets\StandaloneWindows64");
-        string pVid = Path.Combine(persistentDir, @"VideoAssets\StandaloneWindows64");
-        string saUgc = Path.Combine(streamingDir, @"AudioAssets\BeyondUGC");
-        string pUgc = Path.Combine(persistentDir, @"AudioAssets\BeyondUGC");
+        string saVid = Path.Combine(streamingDir, GamePaths.Native(@"VideoAssets\StandaloneWindows64"));
+        string pVid = Path.Combine(persistentDir, GamePaths.Native(@"VideoAssets\StandaloneWindows64"));
+        string saUgc = Path.Combine(streamingDir, GamePaths.Native(@"AudioAssets\BeyondUGC"));
+        string pUgc = Path.Combine(persistentDir, GamePaths.Native(@"AudioAssets\BeyondUGC"));
 
         foreach (var dir in new[] { saVid, pVid, saUgc, pUgc })
         {
@@ -596,7 +598,7 @@ public static class SlimmerEngine
     public static List<string> GetManifestCandidates(string gameRoot)
     {
         var list = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        string persistentDir = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent");
+        string persistentDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
         string def = Path.Combine(persistentDir, "res_versions_persist");
         if (File.Exists(def)) list.Add(def);
 
@@ -605,6 +607,7 @@ public static class SlimmerEngine
             foreach (var f in Directory.EnumerateFiles(persistentDir, "*", SearchOption.AllDirectories))
             {
                 var fn = Path.GetFileName(f);
+                if (GamePaths.IsMacMetadata(fn)) continue;
                 if (fn.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) continue;
                 if ((fn.Contains("versions", StringComparison.OrdinalIgnoreCase) && fn.Contains("persist", StringComparison.OrdinalIgnoreCase)) ||
                     fn.StartsWith("audio_versions", StringComparison.OrdinalIgnoreCase))
@@ -631,6 +634,7 @@ public static class SlimmerEngine
                 {
                     if (new FileInfo(f).Length != 0) continue;
                     var fn = Path.GetFileName(f);
+                    if (GamePaths.IsMacMetadata(fn)) continue;
                     if (fn.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) fn = fn[..^4];
                     exact.Add($"{prefix}/{fn}");
                     names.Add(fn);
@@ -709,7 +713,7 @@ public static class SlimmerEngine
         var candidates = GetManifestCandidates(gameRoot);
         if (candidates.Count == 0) return 0;
 
-        string streamingDir = Path.Combine(gameRoot, @"GenshinImpact_Data\StreamingAssets");
+        string streamingDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets"));
         if (!Directory.Exists(streamingDir)) return 0;
 
         var rxRemote = new Regex("\"remoteName\"\\s*:\\s*\"([^\"]+)\"", RegexOptions.Compiled);
@@ -719,6 +723,7 @@ public static class SlimmerEngine
         foreach (var sp in Directory.EnumerateFiles(streamingDir, "*", SearchOption.AllDirectories))
         {
             var fn = Path.GetFileName(sp);
+            if (GamePaths.IsMacMetadata(fn)) continue;
             if (fn.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) continue;
             if (!(fn.Contains("versions_streaming", StringComparison.OrdinalIgnoreCase) || fn.StartsWith("audio_versions", StringComparison.OrdinalIgnoreCase)))
                 continue;
@@ -782,6 +787,7 @@ public static class SlimmerEngine
             {
                 if (new FileInfo(f).Length != 0) continue;
                 var fn = Path.GetFileName(f);
+                if (GamePaths.IsMacMetadata(fn)) continue;
                 if (fn.EndsWith(".bak", StringComparison.OrdinalIgnoreCase)) fn = fn[..^4];
                 stubbedRel.Add(relDir.Replace('\\', '/') + "/" + fn);
             }

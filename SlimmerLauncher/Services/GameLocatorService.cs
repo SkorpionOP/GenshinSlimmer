@@ -78,6 +78,9 @@ public sealed class GameLocatorService
         var (saved, _, _) = LoadSavedSettings();
         if (IsValidGameDirectory(saved)) return saved;
 
+        if (OperatingSystem.IsMacOS()) return YaaglService.FindGamePath();
+        if (!OperatingSystem.IsWindows()) return null;
+
         // 1. Check HoYoPlay gamedata.dat (%APPDATA%\Cognosphere\HYP\1_0\data\gamedata.dat)
         try
         {
@@ -171,7 +174,7 @@ public sealed class GameLocatorService
             ["Japanese"] = "ja-jp",
             ["Korean"] = "ko-kr"
         };
-        string audioRoot = Path.Combine(gamePath, @"GenshinImpact_Data\StreamingAssets\AudioAssets");
+        string audioRoot = Path.Combine(gamePath, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\AudioAssets"));
         foreach (var kv in langMap)
         {
             if (File.Exists(Path.Combine(gamePath, $"Audio_{kv.Key}_pkg_version")) ||
@@ -182,7 +185,7 @@ public sealed class GameLocatorService
         }
         if (audioLangs.Count == 0) audioLangs.Add("en-us");
 
-        string persistDir = Path.Combine(gamePath, @"GenshinImpact_Data\Persistent");
+        string persistDir = Path.Combine(gamePath, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
         string ReadPersist(string name, string fallback = "?")
         {
             var fp = Path.Combine(persistDir, name);

@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [macos-port]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-15 }
+          - { arch: x64, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+
+      - name: Engine and GUI checks
+        run: dotnet run --project SlimmerLauncher.Tests -- --live --shots "$PWD/shots"
+
+      - name: Build app bundle
+        run: bash SlimmerLauncher.Mac/build-app.sh ${{ matrix.arch }}
+
+      - name: Launch the zipped app
+        run: |
+          mkdir run && ditto -x -k SlimmerLauncher.Mac/dist/*.zip run
+          codesign --verify --deep --strict run/SlimmerLauncher.app
+          open run/SlimmerLauncher.app
+          sleep 12
+          screencapture -x shots/desktop.png || true
+          pgrep -x SlimmerLauncher
+          cat "$HOME/Library/Application Support/SlimmerLauncher/slimmer.log"
+          pkill -x SlimmerLauncher
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SlimmerLauncher-macos-${{ matrix.arch }}
+          path: |
+            SlimmerLauncher.Mac/dist/*.zip
+            shots/
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - name: Build the WinUI launcher
+        run: dotnet build SlimmerLauncher -c Release -p:Platform=x64
+      - name: Engine checks
+        run: dotnet run --project SlimmerLauncher.Tests

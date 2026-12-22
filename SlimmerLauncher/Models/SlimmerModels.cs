@@ -2,9 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+#if WINDOWS
 using Microsoft.UI;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+#else
+using Avalonia.Media;
+#endif
 
 namespace SlimmerLauncher.Models;
 

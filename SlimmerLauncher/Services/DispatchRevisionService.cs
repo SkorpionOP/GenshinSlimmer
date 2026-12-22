@@ -144,8 +144,10 @@ public static class DispatchRevisionService
 
             ulong infoR = 0;
             string? infoD = null, infoS = null, infoA = null;
-            var infoTxt = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                "AppData", "LocalLow", "miHoYo", "Genshin Impact", "info.txt");
+            string? infoTxt = OperatingSystem.IsWindows()
+                ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    "AppData", "LocalLow", "miHoYo", "Genshin Impact", "info.txt")
+                : YaaglService.FindInfoTxt(gamePath);
             if (File.Exists(infoTxt))
             {
                 var line = File.ReadLines(infoTxt).FirstOrDefault() ?? "";
@@ -161,7 +163,7 @@ public static class DispatchRevisionService
 
             // Check Persistent\cache_versions_<digits> written when client sees a newer hotfix manifest
             ulong cacheR = 0;
-            string persistDir = Path.Combine(gamePath, @"GenshinImpact_Data\Persistent");
+            string persistDir = Path.Combine(gamePath, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
             if (Directory.Exists(persistDir))
             {
                 foreach (var f in Directory.EnumerateFiles(persistDir, "cache_versions_*", SearchOption.TopDirectoryOnly))
@@ -312,8 +314,8 @@ public static class DispatchRevisionService
         if (!Regex.IsMatch(newR, @"^\d+$"))
             throw new ArgumentException("Resource revision must be numeric.");
 
-        string persistentDir = Path.Combine(gamePath, @"GenshinImpact_Data\Persistent");
-        string abDir = Path.Combine(gamePath, @"GenshinImpact_Data\StreamingAssets\AssetBundles");
+        string persistentDir = Path.Combine(gamePath, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
+        string abDir = Path.Combine(gamePath, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\AssetBundles"));
         Directory.CreateDirectory(persistentDir);
 
         void WriteRev(string name, string val)
@@ -351,7 +353,11 @@ public static class DispatchRevisionService
         SlimmerEngine.EnsureDownloadPrefCommonRes(gamePath);
         try
         {
-            if (int.TryParse(newR, out int revInt))
+            if (int.TryParse(newR, out int revInt) && !OperatingSystem.IsWindows())
+            {
+                YaaglService.SetResourceRevision(gamePath, revInt);
+            }
+            else if (OperatingSystem.IsWindows() && int.TryParse(newR, out revInt))
             {
                 using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\miHoYo\Genshin Impact", writable: true);
                 if (key?.GetValue("ResourceRevision_h3026549052") != null)

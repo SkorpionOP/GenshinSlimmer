@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlimmerLauncher.Views.LogAboutView">
+  <Grid RowDefinitions="Auto,*" RowSpacing="12">
+    <Border Classes="card">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+        <Image Source="avares://SlimmerLauncher/Assets/logo_circle.png" Width="76" Height="76"/>
+        <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+          <TextBlock Text="SlimmerLauncher v1.1 for macOS" FontSize="17" FontWeight="Bold"/>
+          <TextBlock Classes="note" Text="Delta updater and storage slimmer for Genshin Impact, for use with Yaagl. GenshinSlimmer v15 engine, built with Avalonia, SharpHDiffPatch.Core and ZstdSharp."/>
+          <TextBlock Classes="note" Foreground="#58A6FF" Text="Created by @dnullptr  |  Silent-update recovery (PR #20): @DarRahman  |  Yaagl: 3Shain and contributors"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+          <Button Content="GitHub Repo" HorizontalAlignment="Stretch" Click="BtnGitHub_Click"/>
+          <Button Content="Open Log Folder" HorizontalAlignment="Stretch" Click="BtnOpenLogs_Click"/>
+          <Button Content="Clear Log" HorizontalAlignment="Stretch" Click="BtnClearLog_Click"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Classes="inset" Background="#090D11">
+      <ScrollViewer x:Name="LogScroll">
+        <ItemsControl x:Name="LogList">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <SelectableTextBlock Text="{Binding}" FontFamily="Menlo,Consolas,monospace" FontSize="12" Foreground="#C9D1D9" TextWrapping="Wrap" Margin="0,1"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

@@ -172,17 +172,17 @@ public static class SophonUpdaterService
 
         bool IsStubFile(string relPath)
         {
-            string full = Path.Combine(install.GamePath, relPath.Replace('/', '\\'));
+            string full = Path.Combine(install.GamePath, GamePaths.Native(relPath));
             if (File.Exists(full) && new FileInfo(full).Length == 0) return true;
 
             string persistAlt = "";
             if (relPath.Contains("VideoAssets/StandaloneWindows64/", StringComparison.OrdinalIgnoreCase))
             {
-                persistAlt = Path.Combine(install.GamePath, @"GenshinImpact_Data\Persistent\VideoAssets\StandaloneWindows64", Path.GetFileName(relPath));
+                persistAlt = Path.Combine(install.GamePath, GamePaths.Native(@"GenshinImpact_Data\Persistent\VideoAssets\StandaloneWindows64"), Path.GetFileName(relPath));
             }
             else if (relPath.Contains("AudioAssets/BeyondUGC/", StringComparison.OrdinalIgnoreCase))
             {
-                persistAlt = Path.Combine(install.GamePath, @"GenshinImpact_Data\Persistent\AudioAssets\BeyondUGC", Path.GetFileName(relPath));
+                persistAlt = Path.Combine(install.GamePath, GamePaths.Native(@"GenshinImpact_Data\Persistent\AudioAssets\BeyondUGC"), Path.GetFileName(relPath));
             }
             return !string.IsNullOrEmpty(persistAlt) && File.Exists(persistAlt) && new FileInfo(persistAlt).Length == 0;
         }
@@ -209,7 +209,7 @@ public static class SophonUpdaterService
                 {
                     if (!pa.ByVersionTag.TryGetValue(currentVer, out var chunk)) continue;
                     string rel = pa.Name;
-                    string localPath = Path.Combine(install.GamePath, rel.Replace('/', '\\'));
+                    string localPath = Path.Combine(install.GamePath, GamePaths.Native(rel));
 
                     fullLookup.TryGetValue($"{field}::{rel}", out var fullEntry);
 
@@ -260,7 +260,7 @@ public static class SophonUpdaterService
                     // 4. HDiff vs Full DownloadOver
                     if (!string.IsNullOrEmpty(chunk.OriginalFileName))
                     {
-                        string origPath = Path.Combine(install.GamePath, chunk.OriginalFileName.Replace('/', '\\'));
+                        string origPath = Path.Combine(install.GamePath, GamePaths.Native(chunk.OriginalFileName));
                         if (File.Exists(origPath) && new FileInfo(origPath).Length == chunk.OriginalFileLength)
                         {
                             patchCount++;
@@ -316,7 +316,7 @@ public static class SophonUpdaterService
                 {
                     if (asset.Type == 64 || asset.Chunks.Count == 0) continue;
                     string rel = asset.Name;
-                    string localPath = Path.Combine(install.GamePath, rel.Replace('/', '\\'));
+                    string localPath = Path.Combine(install.GamePath, GamePaths.Native(rel));
                     bool isUgc = rel.Contains("/BeyondUGC/", StringComparison.OrdinalIgnoreCase);
                     bool isUsm = rel.EndsWith(".usm", StringComparison.OrdinalIgnoreCase);
 
@@ -421,7 +421,7 @@ public static class SophonUpdaterService
 
         // Keep original paths of staged output -> final relative path, applied carefully so multi-file renames never clobber sources
         var pendingMoves = new ConcurrentBag<(string StagedPath, string TargetPath)>();
-        var hpatchzExe = FindHoYoPlayHPatchZ();
+        var hpatchzExe = FindHPatchZ(gameRoot);
 
         using var sem = new SemaphoreSlim(6);
         int idxCounter = 0;
@@ -434,7 +434,7 @@ public static class SophonUpdaterService
             string verifiedStaged = Path.Combine(stagingDir, $"staged_{op.TargetMd5}_{opKey}.pkg");
             string legacyStaged = Path.Combine(stagingDir, $"staged_{op.TargetMd5}.pkg");
             string tempOut = Path.Combine(stagingDir, $"out_{idx:D5}.tmp");
-            string targetFull = Path.Combine(gameRoot, op.RelativePath.Replace('/', '\\'));
+            string targetFull = Path.Combine(gameRoot, GamePaths.Native(op.RelativePath));
 
             try
             {
@@ -465,7 +465,7 @@ public static class SophonUpdaterService
 
                 if (op.OperationKind == "Patch")
                 {
-                    string origFull = Path.Combine(gameRoot, op.OriginalRelativePath.Replace('/', '\\'));
+                    string origFull = Path.Combine(gameRoot, GamePaths.Native(op.OriginalRelativePath));
                     string diffTemp = Path.Combine(stagingDir, $"diff_{idx:D5}.hdiff");
                     try
                     {
@@ -498,8 +498,9 @@ public static class SophonUpdaterService
                         if (!ok && !string.IsNullOrEmpty(hpatchzExe))
                         {
                             if (File.Exists(tempOut)) File.Delete(tempOut);
-                            var psi = new ProcessStartInfo(hpatchzExe, $"-f \"{origFull}\" \"{diffTemp}\" \"{tempOut}\"")
+                            var psi = new ProcessStartInfo(hpatchzExe)
                             {
+                                ArgumentList = { "-f", origFull, diffTemp, tempOut },
                                 CreateNoWindow = true,
                                 UseShellExecute = false
                             };
@@ -582,7 +583,7 @@ public static class SophonUpdaterService
         // Remove obsolete files from previous version FIRST before moving new/patched files
         foreach (var unusedRel in plan.UnusedFilesToDelete)
         {
-            string unusedFull = Path.Combine(gameRoot, unusedRel.Replace('/', '\\'));
+            string unusedFull = Path.Combine(gameRoot, GamePaths.Native(unusedRel));
             if (File.Exists(unusedFull))
             {
                 try
@@ -617,7 +618,7 @@ public static class SophonUpdaterService
         // Create 0KB stubs for skipped opposite-gender new cutscenes
         foreach (var skipOp in plan.Operations.Where(o => o.OperationKind == "SkipGender"))
         {
-            string target = Path.Combine(gameRoot, skipOp.RelativePath.Replace('/', '\\'));
+            string target = Path.Combine(gameRoot, GamePaths.Native(skipOp.RelativePath));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             SlimmerEngine.RemoveFileLock(target);
             File.WriteAllBytes(target, []);
@@ -627,14 +628,14 @@ public static class SophonUpdaterService
         // Update version markers & sync Persistent + pkg_version (GenshinSlimmer v15 Core)
         GameLocatorService.UpdateConfigIniVersion(gameRoot, plan.TargetVersion);
 
-        string persistDir = Path.Combine(gameRoot, @"GenshinImpact_Data\Persistent");
+        string persistDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\Persistent"));
         Directory.CreateDirectory(persistDir);
         string scriptVerFile = Path.Combine(persistDir, "ScriptVersion");
         SlimmerEngine.RemoveFileLock(scriptVerFile);
         File.WriteAllText(scriptVerFile, plan.TargetVersion, Encoding.ASCII);
 
         // Sync base revision numbers from newly updated StreamingAssets/AssetBundles/*
-        string abDir = Path.Combine(gameRoot, @"GenshinImpact_Data\StreamingAssets\AssetBundles");
+        string abDir = Path.Combine(gameRoot, GamePaths.Native(@"GenshinImpact_Data\StreamingAssets\AssetBundles"));
         string? resVal = File.Exists(Path.Combine(abDir, "res_revision")) ? File.ReadAllText(Path.Combine(abDir, "res_revision")).Trim() : null;
         string? silVal = File.Exists(Path.Combine(abDir, "silence_revision")) ? File.ReadAllText(Path.Combine(abDir, "silence_revision")).Trim() : null;
         string? datVal = File.Exists(Path.Combine(abDir, "data_revision")) ? File.ReadAllText(Path.Combine(abDir, "data_revision")).Trim() : null;
@@ -746,8 +747,9 @@ public static class SophonUpdaterService
         return Convert.ToHexString(hash).ToLowerInvariant();
     }
 
-    private static string? FindHoYoPlayHPatchZ()
+    private static string? FindHPatchZ(string gameRoot)
     {
+        if (!OperatingSystem.IsWindows()) return YaaglService.FindHPatchZ(gameRoot);
         string hypRoot = @"C:\Program Files\HoYoPlay";
         if (!Directory.Exists(hypRoot)) return null;
         return Directory.EnumerateFiles(hypRoot, "hpatchz.exe", SearchOption.AllDirectories).FirstOrDefault();

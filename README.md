@@ -19,6 +19,7 @@
 ### Download & Version
 
 - **Recommended:** **SlimmerLauncher v1.1** *(Standalone C# WinUI 3 `.exe` powered by **GenshinSlimmer v15 Engine**)* — download `SlimmerLauncher-v1.1-win-x64.zip` from [GitHub Releases](https://github.com/dnullptr/GenshinSlimmer/releases), extract anywhere, and run `SlimmerLauncher.exe` (no PowerShell scripts or copying into the game folder required).
+- **macOS (with Yaagl):** see [SlimmerLauncher for macOS](#slimmerlauncher-for-macos).
 - **Legacy CLI edition:** `GenshinSlimmer.ps1` (**v14**).
 
 ---
@@ -39,6 +40,27 @@
 - **v13 (2026 Nov):** Added WPF Dark GUI (`GenshinSlimmer_GUI.ps1`), split 7.0–7.1 / 7.2 Snezhnaya options, experimental `pkg_version` sync (`[P]`), Prologue `Cs_102*` / `*Backstory*`, and auto-refreshing `.bak` manifests.
 - **v12 (2026 Oct):** Fixed 7.1 strict `"hash"` validation (`ef46db3751d8e999`), suffix matching for `VideoAssets/` prefix changes, and multi-manifest `*versions*persist*` scanning.
 - **v11 (2026 Sep):** Replaced Windows ACL Deny locks with `res_versions_persist` manifest sync (`[M]`), Revision Manager (`[R]`), UAC auto-elevation, and legacy ACL cleanup (`[U]`).
+
+---
+
+### SlimmerLauncher for macOS
+
+Runs next to [Yaagl](https://github.com/yaagl/yet-another-anime-game-launcher) ("Yaagl OS"), which installs the regular Windows game files on a Mac. SlimmerLauncher finds that folder automatically and uses the same engine as the Windows version.
+
+**Install:** download the zip for your Mac (`arm64` = Apple Silicon, `x64` = Intel; macOS 14 or newer), unzip it and move `SlimmerLauncher.app` to Applications. The app is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and click **Open Anyway**, or run
+
+```sh
+xattr -dr com.apple.quarantine /Applications/SlimmerLauncher.app
+```
+
+**Use:**
+1. Install the game in Yaagl, then stub what you don't need in **The Slimmer**.
+2. Start from **Play in Yaagl**. It re-registers your stubs and checks for a silent hotfix before opening Yaagl, so the login door doesn't re-download them.
+3. For game updates, quit Yaagl and update **in SlimmerLauncher**. Yaagl's own update and integrity check download the stubbed files again.
+
+Not available on macOS: NTFS LZX compression and the desktop shortcut button.
+
+**Build it yourself (on a Mac with the .NET 8 SDK):** `./SlimmerLauncher.Mac/build-app.sh arm64`
 
 ---
 

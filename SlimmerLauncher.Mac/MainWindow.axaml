@@ -1,0 +1,62 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:SlimmerLauncher.Views"
+        x:Class="SlimmerLauncher.MainWindow"
+        Title="SlimmerLauncher v1.1 — GenshinSlimmer v15 Engine"
+        Width="1180" Height="820" MinWidth="1040" MinHeight="640"
+        WindowStartupLocation="CenterScreen" Background="#0D1117">
+  <Grid RowDefinitions="Auto,*" ColumnDefinitions="220,*">
+
+    <!-- GLOBAL GAME PATH BAR -->
+    <Border Grid.ColumnSpan="2" Background="#161B22" BorderBrush="#30363D" BorderThickness="0,1" Padding="16,8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="Game Directory:" Foreground="#8B949E" VerticalAlignment="Center" FontSize="12.5" FontWeight="SemiBold"/>
+        <TextBox x:Name="TxtGamePath" Grid.Column="1" Watermark="Auto-detecting the game folder from Yaagl..." FontSize="12.5" VerticalContentAlignment="Center"/>
+        <Border x:Name="BadgePathStatus" Grid.Column="2" Background="#12261E" CornerRadius="5" Padding="9,4" VerticalAlignment="Center">
+          <TextBlock x:Name="LblPathStatus" Text="Detected" FontSize="11.5" FontWeight="SemiBold" Foreground="#3FB950"/>
+        </Border>
+        <Button x:Name="BtnBrowse" Grid.Column="3" Content="Browse..." Click="BtnBrowse_Click"/>
+        <Button x:Name="BtnRefreshAll" Grid.Column="4" Content="Rescan" Classes="blue" Click="BtnRefreshAll_Click"/>
+      </Grid>
+    </Border>
+
+    <!-- SIDEBAR -->
+    <DockPanel Grid.Row="1" Background="#090D11">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="9" Margin="16,16,8,12">
+        <Image Source="avares://SlimmerLauncher/Assets/logo_circle.png" Width="30" Height="30"/>
+        <TextBlock Text="SlimmerLauncher" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Border DockPanel.Dock="Bottom" Background="#12171E" BorderBrush="#21262D" BorderThickness="1" CornerRadius="8" Margin="8,4,8,10" Padding="10,9">
+        <StackPanel Spacing="6">
+          <TextBlock Text="Made by @dnullptr" FontSize="11.5" Foreground="#79C0FF"/>
+          <TextBlock Text="Support future updates:" FontSize="11" Foreground="#8B949E"/>
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
+            <Button Content="Ko-fi" HorizontalAlignment="Stretch" Padding="6,4" FontSize="11.5" Click="BtnKofi_Click"/>
+            <Button Grid.Column="1" Content="PayPal" HorizontalAlignment="Stretch" Padding="6,4" FontSize="11.5" Click="BtnPaypal_Click"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <ListBox x:Name="NavList" Background="Transparent" SelectedIndex="0" Margin="6,0">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="0,1"/>
+            <Setter Property="FontSize" Value="13.5"/>
+          </Style>
+        </ListBox.Styles>
+        <ListBoxItem Content="Launcher &amp; Updates"/>
+        <ListBoxItem Content="The Slimmer v15"/>
+        <ListBoxItem Content="Revisions &amp; Hotfixes"/>
+        <ListBoxItem Content="Activity Log &amp; About"/>
+      </ListBox>
+    </DockPanel>
+
+    <Panel Grid.Row="1" Grid.Column="1" Margin="18,14,18,16">
+      <views:LauncherView x:Name="LauncherPage"/>
+      <views:SlimmerView x:Name="SlimmerPage" IsVisible="False"/>
+      <views:RevisionsView x:Name="RevisionsPage" IsVisible="False"/>
+      <views:LogAboutView x:Name="LogsPage" IsVisible="False"/>
+    </Panel>
+  </Grid>
+</Window>
