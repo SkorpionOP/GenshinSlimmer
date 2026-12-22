@@ -43,7 +43,7 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
     private static string IdOf(RegionCategoryRow r) => r.Definition.Id;
 
     public IBrush Brush { get; } = Avalonia.Media.Brush.Parse(Colours.GetValueOrDefault(row.Definition.Id, "#8C9ACB"));
-    public IBrush DetailBrush { get; } = Avalonia.Media.Brush.Parse(row.Definition.IsWarning ? "#F3D78E" : "#A9B6D6");
+    public IBrush DetailBrush { get; } = Avalonia.Media.Brush.Parse(row.Definition.IsWarning ? "#F3D78E" : "#D3C5D9");
     public long Bytes => row.ActiveBytes;
     public bool CanRemove => row.MatchedFiles.Count > 0;
     public string Status => row.MatchedFiles.Count == 0 ? "Not installed"

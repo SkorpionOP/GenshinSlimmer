@@ -44,13 +44,13 @@ public sealed class Sky : Control
     private static void Paint(DrawingContext c, Size s, bool details, bool showMoon)
     {
         var all = new Rect(s);
-        c.FillRectangle(Vertical(("#0B1130", 0), ("#1B2560", 0.42), ("#3F3B86", 0.68), ("#8A5C9E", 0.86), ("#D98F8F", 1)), all);
+        c.FillRectangle(Vertical(("#0C0616", 0), ("#260D33", 0.42), ("#561A48", 0.68), ("#A5344F", 0.86), ("#E9785A", 1)), all);
 
-        // Aurora: wide soft lights in the logo's crystal blue, plus violet and jade.
-        Glow(c, s, 0.16, 0.10, 0.52, 0.50, "#2E9FC4", 0.62);
-        Glow(c, s, 0.52, 0.34, 0.46, 0.36, "#7A54D6", 0.58);
-        Glow(c, s, 0.95, 0.62, 0.42, 0.44, "#33B7A0", 0.46);
-        Glow(c, s, 0.05, 0.78, 0.36, 0.34, "#C25C93", 0.44);
+        // Aurora: wide soft lights in the logo's crimson, plus violet and ember.
+        Glow(c, s, 0.16, 0.10, 0.52, 0.50, "#C2183C", 0.62);
+        Glow(c, s, 0.52, 0.34, 0.46, 0.36, "#7D2E9E", 0.58);
+        Glow(c, s, 0.95, 0.62, 0.42, 0.44, "#D63A5E", 0.46);
+        Glow(c, s, 0.05, 0.78, 0.36, 0.34, "#E0663F", 0.44);
 
         // Crescent moon behind the emblem.
         double r = 26;
@@ -80,9 +80,9 @@ public sealed class Sky : Control
         }
 
         // Peaks, far to near.
-        Ridge(c, s, 0.80, 0.20, 5, "#5A4A8C", "#67508E");
-        Ridge(c, s, 0.88, 0.17, 12, "#343069", "#3F3872");
-        Ridge(c, s, 0.955, 0.12, 31, "#171C48", "#0E1233");
+        Ridge(c, s, 0.80, 0.20, 5, "#6B2450", "#7C2C50");
+        Ridge(c, s, 0.88, 0.17, 12, "#3C1540", "#481845");
+        Ridge(c, s, 0.955, 0.12, 31, "#1C0A24", "#10061A");
     }
 
     private static void Glow(DrawingContext c, Size s, double x, double y, double rx, double ry, string colour, double strength)
@@ -135,7 +135,7 @@ public sealed class Sky : Control
 public sealed class Glass : Decorator
 {
     public static readonly StyledProperty<double> RadiusProperty = AvaloniaProperty.Register<Glass, double>(nameof(Radius), 18);
-    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), Color.Parse("#70101A42"));
+    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), Color.Parse("#80190920"));
 
     private static readonly IBrush Sheen = new LinearGradientBrush
     {

@@ -38,7 +38,7 @@ public partial class HotfixView : UserControl
 
     private async Task<LiveRevisionResult> QueryAsync()
     {
-        ShowResult("Asking the game server...", "#A9B6D6");
+        ShowResult("Asking the game server...", "#DCCFE0");
         string? seed = string.IsNullOrWhiteSpace(TxtSeed.Text) ? null : TxtSeed.Text.Trim();
         string path = _install.GamePath;
         var live = await Task.Run(() => DispatchRevisionService.FetchLiveRevisionsAsync(path, seed));
@@ -46,7 +46,7 @@ public partial class HotfixView : UserControl
         {
             LblServer.Text = live.ResRevision;
             bool same = _install.LocalResRevision == live.ResRevision && _install.LocalResRevisionEternal == live.ResRevision;
-            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? "#86E1F4" : "#F3D78E");
+            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? "#9FE3BE" : "#F3D78E");
             App.Logger.Info($"Server revision {live.ResRevision} ({live.Source}).");
         }
         else
@@ -103,7 +103,7 @@ public partial class HotfixView : UserControl
             DispatchRevisionService.ApplyResourceRevision(path, r, s, d, a);
             return SlimmerEngine.SyncManifests(path);
         });
-        ShowResult($"Synced to {r}. {synced} removed files are protected.", "#86E1F4");
+        ShowResult($"Synced to {r}. {synced} removed files are protected.", "#9FE3BE");
         App.Logger.Info(LblResult.Text!);
         App.MainWin?.RefreshAll();
     }
@@ -111,7 +111,7 @@ public partial class HotfixView : UserControl
     private async void BtnClean_Click(object? sender, RoutedEventArgs e) => await RunAsync("clear downloads", async path =>
     {
         await Task.Run(() => SlimmerEngine.PurgeDownloadArtifacts(path));
-        ShowResult("Unfinished downloads cleared.", "#86E1F4");
+        ShowResult("Unfinished downloads cleared.", "#9FE3BE");
         App.Logger.Info("Cleared unfinished in-game downloads.");
     });
 }

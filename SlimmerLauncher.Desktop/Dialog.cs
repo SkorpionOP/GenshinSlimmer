@@ -24,7 +24,7 @@ public static class Dialog
             CanResize = false,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#1B2454")),
+            Background = new SolidColorBrush(Color.Parse("#2E1334")),
             Content = new StackPanel
             {
                 Margin = new Thickness(22, 20),
@@ -32,7 +32,7 @@ public static class Dialog
                 Children =
                 {
                     new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Text = message, FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#C6D0E8")) },
+                    new TextBlock { Text = message, FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#E4D8E8")) },
                     buttons
                 }
             }

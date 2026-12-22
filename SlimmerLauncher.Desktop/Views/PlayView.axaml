@@ -16,7 +16,7 @@
               <Button x:Name="BtnChoose" Content="Choose game folder" Classes="main hero" IsVisible="False" Click="BtnChoose_Click"/>
             </StackPanel>
           </StackPanel>
-          <Image Grid.Column="1" Source="avares://SlimmerLauncher/Assets/logo.png" Width="250" Height="250" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <Image Grid.Column="1" Source="avares://SlimmerLauncher/Assets/logo.png" Width="290" Height="290" Margin="0,-10" RenderOptions.BitmapInterpolationMode="HighQuality"/>
         </Grid>
 
       <!-- Update: only shown when there is one -->

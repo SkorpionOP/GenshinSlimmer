@@ -8,26 +8,26 @@
     <NativeMenu/>
   </NativeMenu.Menu>
 
-  <!-- Palette from the logo: night sky, silver ring, ice crystal, crescent moon. -->
+  <!-- Palette from the logo: crimson wings, silver hair, golden eyes, on a dark plum night. -->
   <Application.Resources>
-    <Color x:Key="NightColor">#111A35</Color>
-    <SolidColorBrush x:Key="Night" Color="#111A35"/>
-    <SolidColorBrush x:Key="Dusk" Color="#1A2547"/>
+    <Color x:Key="NightColor">#180A20</Color>
+    <SolidColorBrush x:Key="Night" Color="#180A20"/>
+    <SolidColorBrush x:Key="Dusk" Color="#2A1230"/>
     <SolidColorBrush x:Key="Ridge" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="Silver" Color="#F6F8FF"/>
-    <SolidColorBrush x:Key="Haze" Color="#C9D2EC"/>
-    <SolidColorBrush x:Key="Crystal" Color="#86E1F4"/>
+    <SolidColorBrush x:Key="Haze" Color="#DCCFE0"/>
+    <SolidColorBrush x:Key="Crystal" Color="#E8334F"/>
     <SolidColorBrush x:Key="Moon" Color="#F3D78E"/>
     <SolidColorBrush x:Key="Ember" Color="#FF9C8F"/>
     <!-- Fluent control parts that would otherwise fall back to black or white -->
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0C1530"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0C1530"/>
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0C1530"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#4D101A42"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#59200B26"/>
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#26FFFFFF"/>
     <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#33FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#4D101A42"/>
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#59200B26"/>
     <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#33FFFFFF"/>
     <FontFamily x:Key="Display">avares://SlimmerLauncher/Fonts#Marcellus</FontFamily>
   </Application.Resources>
@@ -35,7 +35,7 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Dark" Accent="#86E1F4" RegionColor="#111A35" ErrorText="#FF9C8F"/>
+        <ColorPaletteResources x:Key="Dark" Accent="#E8334F" RegionColor="#180A20" ErrorText="#FF9C8F"/>
       </FluentTheme.Palettes>
     </FluentTheme>
 
@@ -73,25 +73,25 @@
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter">
       <Setter Property="Background" Value="#14FFFFFF"/>
-      <Setter Property="Foreground" Value="#8FA0C8"/>
+      <Setter Property="Foreground" Value="#A98FB0"/>
     </Style>
     <Style Selector="Button.main">
       <Setter Property="Background">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#C4F4FF"/>
-          <GradientStop Offset="1" Color="#6FCDEB"/>
+          <GradientStop Offset="0" Color="#F0435C"/>
+          <GradientStop Offset="1" Color="#B5102E"/>
         </LinearGradientBrush>
       </Setter>
-      <Setter Property="Foreground" Value="#0C1530"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.main:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#B4EEFA"/>
-      <Setter Property="Foreground" Value="#0C1530"/>
+      <Setter Property="Background" Value="#FF5C74"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="Button.main:disabled /template/ ContentPresenter">
       <Setter Property="Background" Value="#14FFFFFF"/>
-      <Setter Property="Foreground" Value="#8FA0C8"/>
+      <Setter Property="Foreground" Value="#A98FB0"/>
     </Style>
     <Style Selector="Button.quiet">
       <Setter Property="Background" Value="Transparent"/>
@@ -103,11 +103,11 @@
       <Setter Property="FontSize" Value="18"/>
       <Setter Property="Padding" Value="46,14"/>
       <Setter Property="Effect">
-        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="34" Color="#6FCDEB" Opacity="0.55"/>
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="34" Color="#FF3B5C" Opacity="0.55"/>
       </Setter>
     </Style>
     <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
-      <Setter Property="Background" Value="#F2182250"/>
+      <Setter Property="Background" Value="#F2301434"/>
       <Setter Property="BorderBrush" Value="#40FFFFFF"/>
       <Setter Property="CornerRadius" Value="14"/>
     </Style>
@@ -118,7 +118,7 @@
 
     <!-- Segmented choice -->
     <Style Selector="ListBox.choice">
-      <Setter Property="Background" Value="#40080E2A"/>
+      <Setter Property="Background" Value="#40100616"/>
       <Setter Property="CornerRadius" Value="12"/>
       <Setter Property="Padding" Value="3"/>
       <Setter Property="ItemsPanel">

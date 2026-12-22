@@ -16,7 +16,7 @@
         <ItemsControl x:Name="LogList">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
-              <SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="#E2E8F8" TextWrapping="Wrap" Margin="0,2"/>
+              <SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="#F0E8F2" TextWrapping="Wrap" Margin="0,2"/>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
