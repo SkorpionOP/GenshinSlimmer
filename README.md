@@ -47,9 +47,9 @@
 
 One redesigned app for both systems, using the same engine as v1.1. It is a beta: a full game update has not been tested on macOS yet.
 
-**Windows:** download `SlimmerLauncher-*-windows-x64.zip`, extract it and run `SlimmerLauncher.exe`.
+**Windows:** download `SlimmerLauncher-*-windows-x64.exe` and run it. No installation needed.
 
-**macOS 14 or newer:** runs next to [Yaagl](https://github.com/yaagl/yet-another-anime-game-launcher) ("Yaagl OS"), which installs the regular Windows game files. Download the zip for your Mac (`arm64` = Apple Silicon, `x64` = Intel), extract it and move `SlimmerLauncher.app` to Applications. The app is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and click **Open Anyway**, or run
+**macOS 14 or newer:** runs next to [Yaagl](https://github.com/yaagl/yet-another-anime-game-launcher) ("Yaagl OS"), which installs the regular Windows game files. Download the `.dmg` for your Mac (`arm64` = Apple Silicon, `x64` = Intel), open it and drag SlimmerLauncher into Applications. The app is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and click **Open Anyway**, or run
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/SlimmerLauncher.app

@@ -33,9 +33,13 @@ jobs:
       - name: Build app bundle
         run: bash SlimmerLauncher.Desktop/build-app.sh ${{ matrix.arch }}
 
-      - name: Launch the zipped app
+      - name: Install from the disk image and launch
         run: |
-          mkdir run && ditto -x -k SlimmerLauncher.Desktop/dist/*.zip run
+          # Install it the way a user would: open the disk image and copy the app to Applications.
+          mkdir mnt run && hdiutil attach SlimmerLauncher.Desktop/dist/*.dmg -nobrowse -readonly -mountpoint mnt
+          test "$(readlink mnt/Applications)" = /Applications
+          ditto mnt/SlimmerLauncher.app run/SlimmerLauncher.app
+          hdiutil detach mnt
           codesign --verify --deep --strict run/SlimmerLauncher.app
           open run/SlimmerLauncher.app
           sleep 12
@@ -59,7 +63,9 @@ jobs:
         if: matrix.arch == 'x64'
         with:
           name: SlimmerLauncher-macos-arm64-cross
-          path: dist-arm64/*.zip
+          path: |
+            dist-arm64/*.zip
+            dist-arm64/*.dmg
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -67,6 +73,7 @@ jobs:
           name: SlimmerLauncher-macos-${{ matrix.arch }}
           path: |
             SlimmerLauncher.Desktop/dist/*.zip
+            SlimmerLauncher.Desktop/dist/*.dmg
             shots/
 
   windows:

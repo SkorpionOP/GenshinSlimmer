@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds SlimmerLauncher.app and a zip in dist/. Usage: ./build-app.sh [arm64|x64]
+# Builds SlimmerLauncher.app, a drag-to-Applications .dmg and a zip in dist/. Usage: ./build-app.sh [arm64|x64]
 # Set CODESIGN_IDENTITY to a "Developer ID Application" certificate to replace the default ad-hoc signature.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -50,4 +50,16 @@ codesign --verify --deep --strict --verbose=2 "$app"
 zip="dist/SlimmerLauncher-v$version-macos-$arch.zip"
 rm -f "$zip"
 ditto -c -k --keepParent "$app" "$zip"
-echo "Built $zip"
+
+# Disk image: the app next to a shortcut to Applications.
+dmg="dist/SlimmerLauncher-v$version-macos-$arch.dmg"
+mkdir -p "$out/dmg"
+ditto "$app" "$out/dmg/SlimmerLauncher.app"
+ln -s /Applications "$out/dmg/Applications"
+for try in 1 2 3; do # hdiutil sometimes reports "Resource busy" on build machines
+  hdiutil create -volname SlimmerLauncher -srcfolder "$out/dmg" -fs HFS+ -format UDZO -ov "$dmg" && break
+  [ $try = 3 ] && exit 1
+  sleep 5
+done
+hdiutil verify "$dmg"
+echo "Built $zip and $dmg"
