@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:app="using:SlimmerLauncher"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlimmerLauncher.Views.HotfixView">
   <ScrollViewer>
@@ -9,7 +10,7 @@
                    Text="Small server-side updates can make the game download removed files again at the login door. Syncing the revision here prevents that. Play does this check for you."/>
       </StackPanel>
 
-      <Border Classes="panel">
+      <app:Glass Padding="24,20">
         <StackPanel Spacing="16">
           <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
             <StackPanel Spacing="2">
@@ -27,7 +28,7 @@
             <Button x:Name="BtnCheck" Content="Check only" Click="BtnCheck_Click"/>
           </StackPanel>
         </StackPanel>
-      </Border>
+      </app:Glass>
 
       <Expander Header="Advanced" HorizontalAlignment="Stretch">
         <StackPanel Spacing="18" Margin="4,8">

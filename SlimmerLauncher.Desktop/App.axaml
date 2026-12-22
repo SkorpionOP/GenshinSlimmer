@@ -13,9 +13,9 @@
     <Color x:Key="NightColor">#111A35</Color>
     <SolidColorBrush x:Key="Night" Color="#111A35"/>
     <SolidColorBrush x:Key="Dusk" Color="#1A2547"/>
-    <SolidColorBrush x:Key="Ridge" Color="#2C3A66"/>
-    <SolidColorBrush x:Key="Silver" Color="#EAEFFA"/>
-    <SolidColorBrush x:Key="Haze" Color="#A9B6D6"/>
+    <SolidColorBrush x:Key="Ridge" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Silver" Color="#F6F8FF"/>
+    <SolidColorBrush x:Key="Haze" Color="#C9D2EC"/>
     <SolidColorBrush x:Key="Crystal" Color="#86E1F4"/>
     <SolidColorBrush x:Key="Moon" Color="#F3D78E"/>
     <SolidColorBrush x:Key="Ember" Color="#FF9C8F"/>
@@ -23,12 +23,12 @@
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0C1530"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0C1530"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0C1530"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#1A2547"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#2C3A66"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#2C3A66"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2C3A66"/>
-    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#1A2547"/>
-    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2C3A66"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#4D101A42"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#4D101A42"/>
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#33FFFFFF"/>
     <FontFamily x:Key="Display">avares://SlimmerLauncher/Fonts#Marcellus</FontFamily>
   </Application.Resources>
 
@@ -58,30 +58,30 @@
       <Setter Property="Foreground" Value="{StaticResource Haze}"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
-    <Style Selector="Border.panel">
-      <Setter Property="Background" Value="{StaticResource Dusk}"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Padding" Value="22,18"/>
-    </Style>
 
     <Style Selector="Button">
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Padding" Value="16,9"/>
-      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="CornerRadius" Value="10"/>
       <Setter Property="Background" Value="{StaticResource Ridge}"/>
       <Setter Property="Foreground" Value="{StaticResource Silver}"/>
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3A4A7D"/>
+      <Setter Property="Background" Value="#40FFFFFF"/>
       <Setter Property="Foreground" Value="{StaticResource Silver}"/>
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#202C52"/>
-      <Setter Property="Foreground" Value="#7886AC"/>
+      <Setter Property="Background" Value="#14FFFFFF"/>
+      <Setter Property="Foreground" Value="#8FA0C8"/>
     </Style>
     <Style Selector="Button.main">
-      <Setter Property="Background" Value="{StaticResource Crystal}"/>
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+          <GradientStop Offset="0" Color="#C4F4FF"/>
+          <GradientStop Offset="1" Color="#6FCDEB"/>
+        </LinearGradientBrush>
+      </Setter>
       <Setter Property="Foreground" Value="#0C1530"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
@@ -90,18 +90,36 @@
       <Setter Property="Foreground" Value="#0C1530"/>
     </Style>
     <Style Selector="Button.main:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#202C52"/>
-      <Setter Property="Foreground" Value="#7886AC"/>
+      <Setter Property="Background" Value="#14FFFFFF"/>
+      <Setter Property="Foreground" Value="#8FA0C8"/>
     </Style>
     <Style Selector="Button.quiet">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="Foreground" Value="{StaticResource Haze}"/>
     </Style>
 
+    <Style Selector="Button.hero">
+      <Setter Property="CornerRadius" Value="26"/>
+      <Setter Property="FontSize" Value="18"/>
+      <Setter Property="Padding" Value="46,14"/>
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="34" Color="#6FCDEB" Opacity="0.55"/>
+      </Setter>
+    </Style>
+    <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
+      <Setter Property="Background" Value="#F2182250"/>
+      <Setter Property="BorderBrush" Value="#40FFFFFF"/>
+      <Setter Property="CornerRadius" Value="14"/>
+    </Style>
+
+    <Style Selector="Expander">
+      <Setter Property="CornerRadius" Value="14"/>
+    </Style>
+
     <!-- Segmented choice -->
     <Style Selector="ListBox.choice">
-      <Setter Property="Background" Value="{StaticResource Night}"/>
-      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="#40080E2A"/>
+      <Setter Property="CornerRadius" Value="12"/>
       <Setter Property="Padding" Value="3"/>
       <Setter Property="ItemsPanel">
         <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
@@ -109,7 +127,7 @@
     </Style>
     <Style Selector="ListBox.choice ListBoxItem">
       <Setter Property="Padding" Value="14,7"/>
-      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="CornerRadius" Value="10"/>
       <Setter Property="FontSize" Value="13"/>
     </Style>
     <Style Selector="ListBox.choice ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
@@ -126,7 +144,7 @@
     </Style>
     <Style Selector="ListBox.nav ListBoxItem">
       <Setter Property="Padding" Value="14,8"/>
-      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="CornerRadius" Value="10"/>
       <Setter Property="Foreground" Value="{StaticResource Haze}"/>
     </Style>
     <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">

@@ -15,13 +15,7 @@ dotnet publish -c Release -r "osx-$arch" --self-contained -p:PublishSingleFile=t
 cp "$out/publish/SlimmerLauncher" "$out/publish/"*.dylib "$app/Contents/MacOS/"
 chmod +x "$app/Contents/MacOS/SlimmerLauncher"
 
-iconset="$out/app.iconset"
-mkdir -p "$iconset"
-for s in 16 32 128 256 512; do
-  sips -z $s $s ../SlimmerLauncher/Assets/logo_circle.png --out "$iconset/icon_${s}x${s}.png" >/dev/null
-  [ $s -lt 512 ] && sips -z $((s * 2)) $((s * 2)) ../SlimmerLauncher/Assets/logo_circle.png --out "$iconset/icon_${s}x${s}@2x.png" >/dev/null
-done
-iconutil -c icns "$iconset" -o "$app/Contents/Resources/app.icns"
+cp ../SlimmerLauncher/Assets/app.icns "$app/Contents/Resources/app.icns"
 
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,7 +24,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <dict>
   <key>CFBundleName</key><string>SlimmerLauncher</string>
   <key>CFBundleDisplayName</key><string>SlimmerLauncher</string>
-  <key>CFBundleIdentifier</key><string>io.github.dnullptr.slimmerlauncher</string>
+  <key>CFBundleIdentifier</key><string>io.github.skorpionop.slimmerlauncher</string>
   <key>CFBundleExecutable</key><string>SlimmerLauncher</string>
   <key>CFBundleIconFile</key><string>app.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -42,13 +36,24 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+zip="dist/SlimmerLauncher-v$version-macos-$arch.zip"
+rm -f "$zip"
+
+# Linux can build the zip too: rcodesign makes the same ad-hoc signature. Disk images need macOS.
+if [ "$(uname)" != Darwin ]; then
+  for lib in "$app/Contents/MacOS/"*.dylib; do rcodesign sign "$lib"; done
+  rcodesign sign "$app"
+  rcodesign print-signature-info "$app/Contents/MacOS/SlimmerLauncher" | tee "$out/signature.txt" | grep -iE "flags|identifier|sealed" | head
+  grep -qi adhoc "$out/signature.txt"
+  (cd "$out" && zip -qry "../../$zip" SlimmerLauncher.app)
+  echo "Built $zip"
+  exit 0
+fi
+
 identity="${CODESIGN_IDENTITY:--}"
 for lib in "$app/Contents/MacOS/"*.dylib; do codesign --force --sign "$identity" "$lib"; done
 codesign --force --sign "$identity" "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
-
-zip="dist/SlimmerLauncher-v$version-macos-$arch.zip"
-rm -f "$zip"
 ditto -c -k --keepParent "$app" "$zip"
 
 # Disk image: the app next to a shortcut to Applications.

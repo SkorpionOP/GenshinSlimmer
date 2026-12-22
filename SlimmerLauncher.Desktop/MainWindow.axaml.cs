@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -21,9 +22,20 @@ public partial class MainWindow : Window
         App.MainWin = this;
         App.Logger.AttachDispatcher(Dispatcher.UIThread);
 
+        // The header doubles as the title bar: leave room for the system's window buttons and make the rest draggable.
+        Header.Margin = Platform.IsMac ? new Thickness(88, 14, 28, 10) : new Thickness(28, 14, 158, 10);
+        Header.PointerPressed += (_, e) =>
+        {
+            if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            if (e.ClickCount == 2) WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+            else BeginMoveDrag(e);
+        };
+        PropertyChanged += (_, e) => { if (e.Property == OffScreenMarginProperty) Root.Margin = OffScreenMargin; };
+
         Control[] pages = [PlayPage, SpacePage, HotfixPage, ActivityPage];
         NavList.SelectionChanged += (_, _) =>
         {
+            Backdrop.Moon = NavList.SelectedIndex == 0;
             for (int i = 0; i < pages.Length; i++) pages[i].IsVisible = i == NavList.SelectedIndex;
         };
         TxtGamePath.LostFocus += (_, _) => ApplyTypedPath();

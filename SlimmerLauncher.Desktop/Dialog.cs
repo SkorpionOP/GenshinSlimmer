@@ -24,7 +24,7 @@ public static class Dialog
             CanResize = false,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#1A2547")),
+            Background = new SolidColorBrush(Color.Parse("#1B2454")),
             Content = new StackPanel
             {
                 Margin = new Thickness(22, 20),

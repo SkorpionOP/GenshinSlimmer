@@ -10,10 +10,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>1.2.0-beta.1</Version>
+    <Version>1.2.0-beta.2</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Product>SlimmerLauncher (GenshinSlimmer v15 Engine)</Product>
-    <Authors>dnullptr</Authors>
+    <Product>SlimmerLauncher</Product>
     <ApplicationIcon>..\SlimmerLauncher\Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 

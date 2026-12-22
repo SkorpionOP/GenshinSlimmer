@@ -53,7 +53,7 @@ public partial class HotfixView : UserControl
         {
             LblServer.Text = "Unavailable";
             ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#F3D78E");
-            App.Logger.Info($"Server revision unavailable: {live.ErrorMessage}");
+            App.Logger.Info("Hotfix check: the server doesn't answer for this game version yet.");
         }
         return live;
     }

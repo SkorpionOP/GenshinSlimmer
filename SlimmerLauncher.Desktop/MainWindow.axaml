@@ -1,19 +1,25 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:SlimmerLauncher"
         xmlns:views="using:SlimmerLauncher.Views"
         x:Class="SlimmerLauncher.MainWindow"
         Title="SlimmerLauncher" Icon="avares://SlimmerLauncher/Assets/app.ico"
         Width="1080" Height="780" MinWidth="900" MinHeight="620"
-        WindowStartupLocation="CenterScreen">
-  <Grid RowDefinitions="Auto,*">
-    <Grid ColumnDefinitions="Auto,*,Auto" Margin="28,16,28,10">
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="40">
+  <Panel>
+  <app:Sky x:Name="Backdrop" IsHitTestVisible="False"/>
+  <Grid x:Name="Root" RowDefinitions="Auto,*">
+    <Grid x:Name="Header" Background="Transparent" ColumnDefinitions="Auto,*,Auto" Margin="28,14,28,10">
       <TextBlock Text="SlimmerLauncher" FontFamily="{StaticResource Display}" FontSize="21" VerticalAlignment="Center" Margin="0,0,28,0"/>
-      <ListBox x:Name="NavList" Grid.Column="1" Classes="nav" SelectedIndex="0">
+      <app:Glass Grid.Column="1" Radius="16" HorizontalAlignment="Left" Padding="4">
+      <ListBox x:Name="NavList" Classes="nav" SelectedIndex="0">
         <ListBoxItem Content="Play"/>
         <ListBoxItem Content="Free up space"/>
         <ListBoxItem Content="Hotfixes"/>
         <ListBoxItem Content="Activity"/>
       </ListBox>
+      </app:Glass>
       <Button x:Name="BtnFolder" Grid.Column="2" Content="Game folder">
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight">
@@ -32,11 +38,12 @@
       </Button>
     </Grid>
 
-    <Panel Grid.Row="1">
+    <Panel Grid.Row="1" MaxWidth="1280">
       <views:PlayView x:Name="PlayPage"/>
       <views:SpaceView x:Name="SpacePage" IsVisible="False"/>
       <views:HotfixView x:Name="HotfixPage" IsVisible="False"/>
       <views:ActivityView x:Name="ActivityPage" IsVisible="False"/>
     </Panel>
   </Grid>
+  </Panel>
 </Window>

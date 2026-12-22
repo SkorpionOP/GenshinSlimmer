@@ -5,31 +5,22 @@
   <ScrollViewer>
     <StackPanel Margin="28,8,28,28" Spacing="16">
 
-      <!-- Hero: the emblem's own night sky -->
-      <Border CornerRadius="14" ClipToBounds="True">
-        <Border.Background>
-          <RadialGradientBrush Center="82%,45%" GradientOrigin="82%,45%" RadiusX="75%" RadiusY="130%">
-            <GradientStop Offset="0" Color="#35508F"/>
-            <GradientStop Offset="0.55" Color="#1F2E5C"/>
-            <GradientStop Offset="1" Color="#1A2547"/>
-          </RadialGradientBrush>
-        </Border.Background>
-        <Grid ColumnDefinitions="*,Auto" Margin="32,26,28,26" ColumnSpacing="24">
+      <!-- Straight on the sky, no panel -->
+        <Grid ColumnDefinitions="*,Auto" Margin="8,20,20,20" ColumnSpacing="24">
           <StackPanel VerticalAlignment="Center" Spacing="8">
-            <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="46"/>
+            <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="62"/>
             <TextBlock x:Name="LblVersion" FontSize="16"/>
             <TextBlock x:Name="LblHint" Classes="note" MaxWidth="520" HorizontalAlignment="Left"/>
             <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,0">
-              <Button x:Name="BtnPlay" Content="Play" Classes="main" FontSize="17" Padding="38,13" Click="BtnPlay_Click"/>
-              <Button x:Name="BtnChoose" Content="Choose game folder" Classes="main" FontSize="16" Padding="26,13" IsVisible="False" Click="BtnChoose_Click"/>
+              <Button x:Name="BtnPlay" Content="Play" Classes="main hero" Click="BtnPlay_Click"/>
+              <Button x:Name="BtnChoose" Content="Choose game folder" Classes="main hero" IsVisible="False" Click="BtnChoose_Click"/>
             </StackPanel>
           </StackPanel>
-          <Image Grid.Column="1" Source="avares://SlimmerLauncher/Assets/logo.png" Width="230" Height="230" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+          <Image Grid.Column="1" Source="avares://SlimmerLauncher/Assets/logo.png" Width="250" Height="250" RenderOptions.BitmapInterpolationMode="HighQuality"/>
         </Grid>
-      </Border>
 
       <!-- Update: only shown when there is one -->
-      <Border x:Name="PnlUpdate" Classes="panel" IsVisible="False">
+      <app:Glass x:Name="PnlUpdate" Padding="24,20" IsVisible="False">
         <StackPanel Spacing="14">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
             <StackPanel Spacing="4">
@@ -62,10 +53,10 @@
             <CheckBox x:Name="ChkSkipUgc" Content="Skip Wonderland audio I don't have" FontSize="13"/>
           </StackPanel>
         </StackPanel>
-      </Border>
+      </app:Glass>
 
       <!-- Storage -->
-      <Border x:Name="PnlStorage" Classes="panel" IsVisible="False">
+      <app:Glass x:Name="PnlStorage" Padding="24,20" IsVisible="False">
         <StackPanel Spacing="14">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
             <StackPanel Spacing="4">
@@ -89,9 +80,11 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
-      </Border>
+      </app:Glass>
 
-      <TextBlock x:Name="LblTip" Classes="note" Margin="4,0"/>
+      <app:Glass Padding="18,11" Radius="14" HorizontalAlignment="Left">
+        <TextBlock x:Name="LblTip" Classes="note"/>
+      </app:Glass>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

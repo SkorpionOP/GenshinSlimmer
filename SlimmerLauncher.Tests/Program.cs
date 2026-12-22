@@ -340,7 +340,7 @@ void Screenshots(string dir, string? inspect = null)
     Shoot("10-hotfix-checked", 400);
 
     w.ShowPage(0);
-    Check(Wait(() => Find<Border>("PnlUpdate").IsVisible), "update offered");
+    Check(Wait(() => Find<Control>("PnlUpdate").IsVisible), "update offered");
     Click(Find<Button>("BtnUpdate"));
     Check(Wait(() => ((string)Find<Button>("BtnUpdate").Content!).StartsWith("Download "), 60), $"update size shown: {Find<Button>("BtnUpdate").Content}");
     Shoot("11-update-size", 400);

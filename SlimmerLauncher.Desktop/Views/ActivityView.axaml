@@ -1,4 +1,5 @@
 <UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:app="using:SlimmerLauncher"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlimmerLauncher.Views.ActivityView">
   <Grid RowDefinitions="Auto,*,Auto" Margin="28,8,28,24" RowSpacing="14">
@@ -10,23 +11,21 @@
         <Button Content="Clear" Click="BtnClear_Click"/>
       </StackPanel>
     </Grid>
-    <Border Grid.Row="1" Classes="panel" Padding="16,12">
+    <app:Glass Grid.Row="1" Padding="18,14">
       <ScrollViewer x:Name="LogScroll">
         <ItemsControl x:Name="LogList">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
-              <SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="#C6D0E8" TextWrapping="Wrap" Margin="0,2"/>
+              <SelectableTextBlock Text="{Binding}" FontSize="13" Foreground="#E2E8F8" TextWrapping="Wrap" Margin="0,2"/>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
       </ScrollViewer>
-    </Border>
+    </app:Glass>
     <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="20">
       <TextBlock x:Name="LblAbout" Classes="note" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
         <Button Content="GitHub" Classes="quiet" Click="BtnGitHub_Click"/>
-        <Button Content="Ko-fi" Classes="quiet" Click="BtnKofi_Click"/>
-        <Button Content="PayPal" Classes="quiet" Click="BtnPaypal_Click"/>
       </StackPanel>
     </Grid>
   </Grid>

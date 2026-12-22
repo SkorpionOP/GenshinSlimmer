@@ -10,7 +10,7 @@ public partial class ActivityView : UserControl
     {
         InitializeComponent();
         BtnShortcut.IsVisible = !Platform.IsMac;
-        LblAbout.Text = $"SlimmerLauncher {Program.Version}, by @dnullptr. Hotfix recovery by @DarRahman." + (Platform.IsMac ? " Yaagl by 3Shain and contributors." : "");
+        LblAbout.Text = $"SlimmerLauncher {Program.Version}";
         LogList.ItemsSource = App.Logger.Entries;
         App.Logger.EntryAdded += _ => Dispatcher.UIThread.Post(LogScroll.ScrollToEnd, DispatcherPriority.Background);
     }
@@ -30,9 +30,7 @@ public partial class ActivityView : UserControl
     }
 
     private void BtnClear_Click(object? sender, RoutedEventArgs e) => App.Logger.Clear();
-    private void BtnGitHub_Click(object? sender, RoutedEventArgs e) => GameGuard.Open("https://github.com/dnullptr/GenshinSlimmer");
-    private void BtnKofi_Click(object? sender, RoutedEventArgs e) => GameGuard.Open("https://ko-fi.com/dnullptr");
-    private void BtnPaypal_Click(object? sender, RoutedEventArgs e) => GameGuard.Open("https://paypal.me/dnullptr");
+    private void BtnGitHub_Click(object? sender, RoutedEventArgs e) => GameGuard.Open("https://github.com/SkorpionOP/GenshinSlimmer");
     private void BtnLogs_Click(object? sender, RoutedEventArgs e) =>
         GameGuard.Open(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlimmerLauncher"));
 }

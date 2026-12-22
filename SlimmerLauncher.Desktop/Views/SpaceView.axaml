@@ -18,11 +18,12 @@
       </StackPanel>
     </Grid>
 
-    <ScrollViewer Grid.Row="1">
-      <ItemsControl x:Name="List" Margin="28,0">
+    <app:Glass Grid.Row="1" Margin="28,0" Padding="1">
+    <ScrollViewer>
+      <ItemsControl x:Name="List" Margin="22,6">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:SpaceRow">
-            <Border BorderBrush="{StaticResource Ridge}" BorderThickness="0,0,0,1" Padding="0,7">
+            <Border BorderBrush="#1FFFFFFF" BorderThickness="0,0,0,1" Padding="0,7">
               <Grid ColumnDefinitions="*,220,110" ColumnSpacing="18">
                 <CheckBox IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" Click="Row_Click">
                   <StackPanel Margin="6,0,0,0">
@@ -38,8 +39,9 @@
         </ItemsControl.ItemTemplate>
       </ItemsControl>
     </ScrollViewer>
+    </app:Glass>
 
-    <Border Grid.Row="2" Background="{StaticResource Dusk}" Padding="28,14">
+    <app:Glass Grid.Row="2" Margin="28,12,28,22" Padding="22,12">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
         <TextBlock x:Name="LblSummary" Classes="note" VerticalAlignment="Center"/>
         <Button x:Name="BtnRecommended" Grid.Column="1" Content="Select recommended" Classes="quiet" Click="BtnRecommended_Click"/>
@@ -58,6 +60,6 @@
         </Button>
         <Button x:Name="BtnRemove" Grid.Column="3" Content="Remove" Classes="main" MinWidth="170" Click="BtnRemove_Click"/>
       </Grid>
-    </Border>
+    </app:Glass>
   </Grid>
 </UserControl>

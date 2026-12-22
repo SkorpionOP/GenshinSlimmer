@@ -76,6 +76,28 @@ jobs:
             SlimmerLauncher.Desktop/dist/*.dmg
             shots/
 
+  # GitHub is often out of Mac runners. This builds the same bundles without one; it cannot launch them.
+  macos-on-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - name: Install rcodesign
+        run: |
+          f=apple-codesign-0.29.0-x86_64-unknown-linux-musl
+          curl -sSLO "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/$f.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  $f.tar.gz" | sha256sum -c
+          tar xzf "$f.tar.gz" && sudo install "$f/rcodesign" /usr/local/bin/
+      - name: Build app bundles
+        run: |
+          bash SlimmerLauncher.Desktop/build-app.sh arm64
+          bash SlimmerLauncher.Desktop/build-app.sh x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlimmerLauncher-macos-from-linux
+          path: SlimmerLauncher.Desktop/dist/*.zip
+
   windows:
     runs-on: windows-latest
     steps:
