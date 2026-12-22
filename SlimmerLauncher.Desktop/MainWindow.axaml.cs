@@ -22,8 +22,7 @@ public partial class MainWindow : Window
         App.MainWin = this;
         App.Logger.AttachDispatcher(Dispatcher.UIThread);
 
-        // The header doubles as the title bar: leave room for the system's window buttons and make the rest draggable.
-        Header.Margin = Platform.IsMac ? new Thickness(88, 14, 28, 10) : new Thickness(28, 14, 158, 10);
+        // The empty strip on top is the title bar: the system draws its window buttons there and the rest drags the window.
         Header.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
@@ -32,14 +31,16 @@ public partial class MainWindow : Window
         };
         PropertyChanged += (_, e) => { if (e.Property == OffScreenMarginProperty) Root.Margin = OffScreenMargin; };
 
-        Control[] pages = [PlayPage, SpacePage, HotfixPage, ActivityPage];
+        Control[] pages = [PlayPage, SpacePage, HotfixPage, WishPage, ActivityPage];
         NavList.SelectionChanged += (_, _) =>
         {
-            Backdrop.Moon = NavList.SelectedIndex == 0;
             for (int i = 0; i < pages.Length; i++) pages[i].IsVisible = i == NavList.SelectedIndex;
         };
         TxtGamePath.LostFocus += (_, _) => ApplyTypedPath();
         TxtGamePath.KeyDown += (_, e) => { if (e.Key == Key.Enter) ApplyTypedPath(); };
+        // Nothing moves while another window (such as the game) is in front.
+        Activated += (_, _) => SetMotion(true);
+        Deactivated += (_, _) => SetMotion(false);
         Closing += (_, e) =>
         {
             if (!PlayPage.IsUpdating) return;
@@ -51,6 +52,12 @@ public partial class MainWindow : Window
         App.Logger.Info($"SlimmerLauncher {Program.Version} started.");
         SetGamePath(GameLocatorService.AutoDetectGamePath() ?? "");
         App.Logger.Info(Install.IsValid ? $"Game folder: {GamePath}" : "Game folder not found automatically.");
+    }
+
+    private void SetMotion(bool on)
+    {
+        Sparks.Running = on;
+        PlayPage.Classes.Set("alive", on);
     }
 
     public void ShowPage(int index) => NavList.SelectedIndex = index;
@@ -90,6 +97,7 @@ public partial class MainWindow : Window
 
         PlayPage.BindInstall(Install);
         HotfixPage.BindInstall(Install);
+        WishPage.BindInstall(Install);
 
         int scan = ++_scanId;
         StorageScan? storage = null;

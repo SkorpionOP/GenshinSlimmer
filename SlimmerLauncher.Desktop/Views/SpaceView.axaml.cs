@@ -9,6 +9,7 @@ public partial class SpaceView : UserControl
 {
     private GameInstallStatus _install = new() { IsValid = false };
     private IReadOnlyList<SpaceRow> _rows = [];
+    private IReadOnlyList<Share> _shares = [];
     private bool _settingTraveler;
 
     public SpaceView()
@@ -28,12 +29,13 @@ public partial class SpaceView : UserControl
     {
         _install = install;
         _rows = scan?.Rows ?? [];
-        List.ItemsSource = _rows;
+        List.ItemsSource = _rows.Where(r => !r.Definition.IsGenderOption).ToList(); // those two follow the Traveler switch
+        _shares = scan?.Shares ?? [];
         UpdateSummary();
     }
 
     private List<string> SelectedFiles() =>
-        _rows.Where(r => r.IsSelected).SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _rows.SelectMany(r => r.SelectedFiles()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private void UpdateSummary()
     {
@@ -47,11 +49,17 @@ public partial class SpaceView : UserControl
             : bytes == 0 ? "Everything you ticked is already removed."
             : $"{files.Count(f => StorageScan.SizeOf(f) > 0)} files selected";
 
+        LblFreed.Text = bytes > 0 ? SlimmerEngine.FormatBytes(bytes) : "0 GB";
+        var picked = _rows.Where(r => r.IsSelected).Select(r => r.Name).ToHashSet();
+        Freed.Shares = _shares.Select(s => s with { Dim = !picked.Contains(s.Label) }).ToList();
+
         // Mirror the two Traveler rows in the switch above the list.
         bool Ticked(string id) => _rows.Any(r => r.Definition.Id == id && r.IsSelected);
         _settingTraveler = true;
         if (_rows.Count > 0) Traveler.SelectedIndex = (Ticked("Girl"), Ticked("Boy")) switch { (true, false) => 1, (false, true) => 2, (false, false) => 0, _ => -1 };
         _settingTraveler = false;
+        var other = _rows.FirstOrDefault(r => r.Definition.Id == (Traveler.SelectedIndex switch { 1 => "Girl", 2 => "Boy", _ => "" }));
+        LblTraveler.Text = other == null ? "Cutscenes with either Traveler are kept." : $"{other.Name} go too, in every nation.";
     }
 
     private void ApplyTraveler()
@@ -64,17 +72,35 @@ public partial class SpaceView : UserControl
         UpdateSummary();
     }
 
-    private void Row_Click(object? sender, RoutedEventArgs e) => UpdateSummary();
+    private void Row_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SpaceRow row }) row.SyncQuestsFromRow();
+        UpdateSummary();
+    }
+
+    private void Quest_Click(object? sender, RoutedEventArgs e)
+    {
+        foreach (var r in _rows) r.SyncRowFromQuests();
+        UpdateSummary();
+    }
 
     private void BtnRecommended_Click(object? sender, RoutedEventArgs e)
     {
-        foreach (var r in _rows.Where(r => !r.Definition.IsGenderOption)) r.IsSelected = r.Definition.SafePreset;
+        foreach (var r in _rows.Where(r => !r.Definition.IsGenderOption))
+        {
+            r.IsSelected = r.Definition.SafePreset;
+            r.SyncQuestsFromRow();
+        }
         UpdateSummary();
     }
 
     private void MenuClear_Click(object? sender, RoutedEventArgs e)
     {
-        foreach (var r in _rows) r.IsSelected = false;
+        foreach (var r in _rows)
+        {
+            r.IsSelected = false;
+            r.SyncQuestsFromRow();
+        }
         UpdateSummary();
     }
 

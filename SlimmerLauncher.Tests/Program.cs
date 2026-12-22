@@ -268,18 +268,18 @@ void Screenshots(string dir, string? inspect = null)
     w.SetGamePath("");
     Shoot("0-no-game", 800);
     w.SetGamePath(game);
-    string[] pages = ["1-play", "2-space", "3-hotfixes", "4-activity"];
+    string[] pages = ["1-play", "2-space", "3-hotfixes", "3b-wishes", "4-activity"];
     for (int i = 0; i < pages.Length; i++)
     {
         w.ShowPage(i);
         Shoot(pages[i], i == 0 ? 4000 : 600);
     }
-    w.Width = 900; w.Height = 620;
+    w.Width = 1020; w.Height = 660;
     w.ShowPage(0);
     Shoot("5-play-small", 600);
     w.ShowPage(1);
     Shoot("6-space-small", 600);
-    w.Width = 1080; w.Height = 780;
+    w.Width = 1200; w.Height = 780;
 
     if (inspect != null)
     {
@@ -306,13 +306,13 @@ void Screenshots(string dir, string? inspect = null)
     }
     string? Answer(string? button, string? shot = null)
     {
-        if (!Wait(() => w.OwnedWindows.Count > 0)) return null;
-        var d = w.OwnedWindows[0];
+        if (!Wait(() => w.DialogHost.Children.Count > 0)) return null;
+        var d = w.DialogHost.Children[0];
         for (int i = 0; i < 10; i++) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
-        if (shot != null) using (var frame = d.CaptureRenderedFrame()) frame?.Save(Path.Combine(dir, shot + ".png"));
-        string title = d.Title!;
+        if (shot != null) using (var frame = w.CaptureRenderedFrame()) frame?.Save(Path.Combine(dir, shot + ".png"));
+        string title = d.GetVisualDescendants().OfType<TextBlock>().First().Text!;
         Click(d.GetVisualDescendants().OfType<Button>().First(b => (string?)b.Content == button));
-        Wait(() => w.OwnedWindows.Count == 0);
+        Wait(() => w.DialogHost.Children.Count == 0);
         return title;
     }
     long Size(string name) => new FileInfo(Path.Combine(video, name)).Length;

@@ -12,6 +12,7 @@ public partial class PlayView : UserControl
     private SophonBranchDescriptor? _branch; // the update on offer, if any
     private UpdatePlan? _plan;
     private CancellationTokenSource? _updateCts;
+    private StorageScan? _storage;
     private bool _checking, _launching, _gameRunning, _polling;
 
     public bool IsUpdating => _updateCts != null;
@@ -20,8 +21,11 @@ public partial class PlayView : UserControl
     {
         InitializeComponent();
         LblTip.Text = Platform.IsMac
-            ? "Update here instead of in Yaagl. Yaagl's own update and integrity check download the removed files again."
-            : "Update here instead of in HoYoPlay. HoYoPlay's update and repair download the removed files again.";
+            ? "Good news for Mac users: update right here in SlimmerLauncher instead of Yaagl, then press Play in Yaagl. Yaagl's own update/repair would redownload removed cutscenes."
+            : "Update right here in SlimmerLauncher instead of HoYoPlay. HoYoPlay's own update and repair would redownload removed cutscenes.";
+
+        Halo.Hovered += ShowShare;
+        Halo.PointerPressed += (_, _) => App.MainWin?.ShowPage(1);
 
         var (_, gender, skipUgc) = GameLocatorService.LoadSavedSettings();
         CmbTraveler.SelectedIndex = (int)gender;
@@ -41,6 +45,7 @@ public partial class PlayView : UserControl
         _branch = null;
         _plan = null;
         LblVersion.Text = install.IsValid ? $"Version {install.GameVersion}" : "Game folder not found";
+        VersionDot.Fill = Avalonia.Media.Brush.Parse(install.IsValid ? "#2C7A5B" : "#B8253E");
         LblHint.Text = install.IsValid ? "Checking for updates..."
             : Platform.IsMac ? "Install the game with Yaagl first, or choose the folder that contains GenshinImpact.exe."
             : "Choose the folder that contains GenshinImpact.exe.";
@@ -54,6 +59,7 @@ public partial class PlayView : UserControl
             var (main, pre) = await SophonUpdaterService.FetchGameBranchesAsync();
             if (!ReferenceEquals(install, _install)) return;
             _branch = install.GameVersion != main.Tag ? main : pre;
+            VersionDot.Fill = Avalonia.Media.Brush.Parse(_branch == null || _branch.IsPreDownload ? "#2C7A5B" : "#C89340");
             LblHint.Text = (_branch == null ? "Up to date." : _branch.IsPreDownload ? $"Up to date. {_branch.Tag} can be downloaded early." : $"Version {_branch.Tag} is available.") + hint;
             App.Logger.Info($"Installed {install.GameVersion}, latest {main.Tag}" + (pre != null ? $", early download {pre.Tag}" : ""));
         }
@@ -70,13 +76,29 @@ public partial class PlayView : UserControl
     public void BindStorage(StorageScan? s)
     {
         PnlStorage.IsVisible = s != null;
-        if (s == null) return;
-        LblStorage.Text = s.ActiveBytes > 0 ? $"{SlimmerEngine.FormatBytes(s.ActiveBytes)} of removable cutscenes and audio" : "Nothing left to remove";
-        LblStorageDetail.Text = s.RemovedFiles > 0
-            ? $"{s.RemovedFiles} already removed, and protected each time you press Play."
-            : "Pre-rendered videos you have already watched are safe to remove.";
-        Strip.Shares = s.Shares;
-        Legend.ItemsSource = s.Shares;
+        if (s == null)
+        {
+            Halo.Shares = null;
+            StorageBar.Shares = null;
+            return;
+        }
+        _storage = s;
+        ShowShare(null);
+        Halo.Shares = s.Shares;
+        StorageBar.Shares = s.Shares;
+        Halo.Sweep();
+    }
+
+    /// <summary>Describes the arc under the pointer, or the whole ring.</summary>
+    private void ShowShare(Share? share)
+    {
+        if (_storage is not { } s) return;
+        string removedWord = s.RemovedFiles == 1 ? "1 file" : $"{s.RemovedFiles} files";
+        Dot.Fill = share?.Brush ?? Avalonia.Media.Brush.Parse("#C89340");
+        LblStorage.Text = share != null ? SlimmerEngine.FormatBytes(share.Bytes) : s.ActiveBytes > 0 ? SlimmerEngine.FormatBytes(s.ActiveBytes) : "All clear";
+        LblStorageDetail.Text = share != null ? share.Label
+            : s.ActiveBytes == 0 ? $"{removedWord} removed"
+            : s.RemovedFiles > 0 ? $"can go, {removedWord} already removed" : "of videos and audio can go";
     }
 
     private void ShowOffer()

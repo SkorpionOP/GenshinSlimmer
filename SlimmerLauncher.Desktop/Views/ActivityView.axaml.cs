@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -6,6 +7,10 @@ namespace SlimmerLauncher.Views;
 
 public partial class ActivityView : UserControl
 {
+    // Entries look like "[12:34:56] text".
+    public static readonly FuncValueConverter<string, string> TimeOf = new(s => s is ['[', ..] && s.IndexOf(']') is > 0 and var end ? s[1..end] : "");
+    public static readonly FuncValueConverter<string, string> TextOf = new(s => s is ['[', ..] && s.IndexOf(']') is > 0 and var end ? s[(end + 1)..].Trim() : s ?? "");
+
     public ActivityView()
     {
         InitializeComponent();

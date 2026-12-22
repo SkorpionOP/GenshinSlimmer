@@ -10,6 +10,8 @@ public partial class HotfixView : UserControl
 {
     private GameInstallStatus _install = new() { IsValid = false };
 
+    private const string Good = "#2C7A5B";
+
     public HotfixView() => InitializeComponent();
 
     public void BindInstall(GameInstallStatus install)
@@ -33,12 +35,13 @@ public partial class HotfixView : UserControl
     {
         LblResult.IsVisible = true;
         LblResult.Text = text;
-        LblResult.Foreground = Brush.Parse(colour);
+        LblResult.Foreground = Link.Fill = LinkIcon.Foreground = Brush.Parse(colour);
+        LinkIcon.Data = Geometry.Parse(colour == Good ? "M9.5,19 L3,12.5 L5,10.5 L9.5,15 L19,5.5 L21,7.5 Z" : "M11,3 H13 V14 H11 Z M11,17 H13 V20 H11 Z");
     }
 
     private async Task<LiveRevisionResult> QueryAsync()
     {
-        ShowResult("Asking the game server...", "#DCCFE0");
+        ShowResult("Asking the game server...", "#6F5A61");
         string? seed = string.IsNullOrWhiteSpace(TxtSeed.Text) ? null : TxtSeed.Text.Trim();
         string path = _install.GamePath;
         var live = await Task.Run(() => DispatchRevisionService.FetchLiveRevisionsAsync(path, seed));
@@ -46,13 +49,13 @@ public partial class HotfixView : UserControl
         {
             LblServer.Text = live.ResRevision;
             bool same = _install.LocalResRevision == live.ResRevision && _install.LocalResRevisionEternal == live.ResRevision;
-            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? "#9FE3BE" : "#F3D78E");
+            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? Good : "#A66A14");
             App.Logger.Info($"Server revision {live.ResRevision} ({live.Source}).");
         }
         else
         {
             LblServer.Text = "Unavailable";
-            ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#F3D78E");
+            ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#8C5D16");
             App.Logger.Info("Hotfix check: the server doesn't answer for this game version yet.");
         }
         return live;
@@ -64,7 +67,7 @@ public partial class HotfixView : UserControl
         try { await QueryAsync(); }
         catch (Exception ex)
         {
-            ShowResult($"Couldn't check: {ex.Message}", "#FF9C8F");
+            ShowResult($"Couldn't check: {ex.Message}", "#B8253E");
             App.Logger.Info($"Revision check error: {ex}");
         }
         finally { SetBusy(false); }
@@ -103,7 +106,7 @@ public partial class HotfixView : UserControl
             DispatchRevisionService.ApplyResourceRevision(path, r, s, d, a);
             return SlimmerEngine.SyncManifests(path);
         });
-        ShowResult($"Synced to {r}. {synced} removed files are protected.", "#9FE3BE");
+        ShowResult($"Synced to {r}. {synced} removed files are protected.", Good);
         App.Logger.Info(LblResult.Text!);
         App.MainWin?.RefreshAll();
     }
@@ -111,7 +114,7 @@ public partial class HotfixView : UserControl
     private async void BtnClean_Click(object? sender, RoutedEventArgs e) => await RunAsync("clear downloads", async path =>
     {
         await Task.Run(() => SlimmerEngine.PurgeDownloadArtifacts(path));
-        ShowResult("Unfinished downloads cleared.", "#9FE3BE");
+        ShowResult("Unfinished downloads cleared.", Good);
         App.Logger.Info("Cleared unfinished in-game downloads.");
     });
 }

@@ -56,7 +56,7 @@ public static class GameGuard
     {
         long needed = plan.Operations.Where(o => o.OperationKind is "Patch" or "DownloadOver").Sum(o => o.TargetSize);
         string staging = Path.Combine(gamePath, "_slimmer_staging");
-        if (Directory.Exists(staging)) needed -= new DirectoryInfo(staging).EnumerateFiles().Sum(f => f.Length); // resuming
+        if (Directory.Exists(staging)) needed -= new DirectoryInfo(staging).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); // resuming
         needed = Math.Max(needed, 0) + (1L << 30);
         long free = new DriveInfo(Path.GetFullPath(gamePath)).AvailableFreeSpace;
         if (free < needed)

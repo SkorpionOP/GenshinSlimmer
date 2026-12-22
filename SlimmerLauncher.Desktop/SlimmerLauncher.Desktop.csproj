@@ -10,7 +10,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>1.2.0-beta.2</Version>
+    <Version>1.2.0-beta.3</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>SlimmerLauncher</Product>
     <ApplicationIcon>..\SlimmerLauncher\Assets\app.ico</ApplicationIcon>
@@ -26,7 +26,9 @@
     <Compile Include="..\SlimmerLauncher\Models\*.cs" LinkBase="Models" />
     <AvaloniaResource Include="..\SlimmerLauncher\Assets\logo.png" Link="Assets\logo.png" />
     <AvaloniaResource Include="..\SlimmerLauncher\Assets\app.ico" Link="Assets\app.ico" />
+    <AvaloniaResource Include="Assets\*.png" />
     <AvaloniaResource Include="Fonts\*.ttf" />
+    <InternalsVisibleTo Include="SlimmerLauncher.Tests" />
   </ItemGroup>
 
   <ItemGroup>

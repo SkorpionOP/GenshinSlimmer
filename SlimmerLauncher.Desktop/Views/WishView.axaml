@@ -1,0 +1,230 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SlimmerLauncher"
+             x:Class="SlimmerLauncher.Views.WishView">
+  <UserControl.Resources>
+    <DataTemplate x:Key="BannerCardTemplate" x:DataType="app:BannerStats">
+      <app:Glass Radius="22" Padding="16,14">
+        <StackPanel Spacing="10">
+          <!-- Banner Header with real Fate icon -->
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+            <Border Width="42" Height="42" CornerRadius="14" Background="{Binding FateTint}" BorderBrush="{Binding FateBorder}" BorderThickness="1">
+              <Image Source="{Binding FateIcon}" Width="34" Height="34" RenderOptions.BitmapInterpolationMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding FivePityCap}" FontSize="11.5" Foreground="{StaticResource InkSoft}"/>
+            </StackPanel>
+          </Grid>
+
+          <!-- Lifetime Pulls + real Primogem icon -->
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2">
+              <TextBlock Text="Lifetime pulls" FontSize="12" Foreground="{StaticResource InkMuted}"/>
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Image Source="avares://SlimmerLauncher/Assets/primogem.png" Width="14" Height="14" RenderOptions.BitmapInterpolationMode="HighQuality" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding PrimoText}" FontSize="11.5" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="25" FontWeight="Bold" Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
+          </Grid>
+
+          <!-- 5★ Pity bar -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="5★ Pity" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{Binding FivePityText}" FontSize="20" FontWeight="Bold" Foreground="{Binding FivePityBrush}"/>
+            </Grid>
+            <ProgressBar Value="{Binding FiveProgress}" Maximum="100" Height="6" CornerRadius="3" Foreground="#C89340" Background="#35806070"/>
+          </StackPanel>
+
+          <!-- 4★ Pity bar -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="4★ Pity" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"/>
+              <TextBlock Grid.Column="1" Text="{Binding FourPityText}" FontSize="18" FontWeight="Bold" Foreground="#7E4FA8"/>
+            </Grid>
+            <ProgressBar Value="{Binding FourProgress}" Maximum="100" Height="5" CornerRadius="3" Foreground="#8C5CB8" Background="#35806070"/>
+          </StackPanel>
+
+          <!-- Mini footer stats -->
+          <Border BorderBrush="#30604550" BorderThickness="0,1,0,0" Padding="0,7,0,0">
+            <Grid ColumnDefinitions="*,*,*">
+              <StackPanel HorizontalAlignment="Left">
+                <TextBlock Text="5★ pulled" FontSize="10.5" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock Text="{Binding FiveStarCount}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                <TextBlock Text="5★ avg" FontSize="10.5" Foreground="{StaticResource InkSoft}" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding FiveAvgText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                <TextBlock Text="4★ avg" FontSize="10.5" Foreground="{StaticResource InkSoft}" HorizontalAlignment="Right"/>
+                <TextBlock Text="{Binding FourAvgText}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </app:Glass>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="26,20,24,24" Spacing="14">
+
+      <!-- Header -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="3">
+          <TextBlock Text="Wish Counter" Classes="title" FontSize="36"/>
+          <TextBlock x:Name="LblSubtitle" Classes="note" Text="Live pity tracking &amp; pull history saved locally — works on both Windows and macOS (Yaagl)."/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button x:Name="BtnSync" Content="Sync wishes" Classes="main" CornerRadius="14" Padding="20,10" Click="BtnSync_Click"/>
+          <Button x:Name="BtnCancel" Content="Cancel" CornerRadius="14" IsVisible="False" Click="BtnCancel_Click"/>
+          <Button Content="More" CornerRadius="14" Padding="14,10">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="Copy wish URL for paimon.moe" Click="MenuCopyUrl_Click"/>
+                <MenuItem Header="Open paimon.moe" Click="MenuOpenPaimon_Click"/>
+                <Separator/>
+                <MenuItem Header="Sync from pasted URL..." Click="MenuPasteToggle_Click"/>
+                <MenuItem Header="Clear saved wish history" Click="MenuClear_Click"/>
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Manual URL drawer -->
+      <app:Glass x:Name="PastePanel" Radius="18" Padding="18,14" IsVisible="False">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+          <TextBox x:Name="TxtPasteUrl" Watermark="Paste a https://...getGachaLog?... wish history URL"/>
+          <Button Grid.Column="1" Content="Sync URL" Classes="main" CornerRadius="11" Click="BtnSyncPaste_Click"/>
+          <Button Grid.Column="2" Content="Close" CornerRadius="11" Click="BtnClosePaste_Click"/>
+        </Grid>
+      </app:Glass>
+
+      <!-- Status / progress banner -->
+      <Border x:Name="StatusBanner" CornerRadius="14" Background="#E6FDF3E1" BorderBrush="#E8CFA2" BorderThickness="1" Padding="16,11" IsVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Fill="#C89340"/>
+          <TextBlock x:Name="LblStatus" FontSize="13" Foreground="{StaticResource Ink}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Friendly first-time guide when empty -->
+      <app:Glass x:Name="EmptyState" Radius="20" Padding="16,14" IsVisible="False">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+          <Border Background="#99FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="14" Padding="14,12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+              <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource RoseWash}" VerticalAlignment="Top">
+                <TextBlock Text="1" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Crimson}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="Open Wish History in-game" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                <TextBlock Classes="note" FontSize="12" Text="Visit the History tab on any banner inside Genshin Impact to refresh your local cache."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Grid.Column="1" Background="#99FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="14" Padding="14,12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+              <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource RoseWash}" VerticalAlignment="Top">
+                <TextBlock Text="2" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Crimson}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="Click Sync wishes" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                <TextBlock Classes="note" FontSize="12" Text="We read the cache automatically (no PowerShell!) and save your pulls safely on this device."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </app:Glass>
+
+      <!-- Row 1: Character Event, Weapon Event, Standard (zero overlap!) -->
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <ContentControl x:Name="CardChar" ContentTemplate="{StaticResource BannerCardTemplate}"/>
+        <ContentControl x:Name="CardWeapon" Grid.Column="1" ContentTemplate="{StaticResource BannerCardTemplate}"/>
+        <ContentControl x:Name="CardStandard" Grid.Column="2" ContentTemplate="{StaticResource BannerCardTemplate}"/>
+      </Grid>
+
+      <!-- Row 2: Chronicled Wish, Beginners' Wish, Monthly Pull Chart -->
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+        <ContentControl x:Name="CardChronicled" ContentTemplate="{StaticResource BannerCardTemplate}"/>
+        <ContentControl x:Name="CardBeginner" Grid.Column="1" ContentTemplate="{StaticResource BannerCardTemplate}"/>
+        <app:Glass Grid.Column="2" Radius="22" Padding="16,14" VerticalAlignment="Stretch">
+          <Grid RowDefinitions="Auto,*">
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+              <TextBlock Text="Pulls over time" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+              <Ellipse Width="7" Height="7" Fill="#C89340" VerticalAlignment="Center" Margin="4,1,0,0"/>
+              <TextBlock Text="5★" FontSize="11" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center"/>
+            </StackPanel>
+            <app:PullChart x:Name="MonthlyChart" Grid.Row="1"/>
+          </Grid>
+        </app:Glass>
+      </Grid>
+
+      <!-- Detailed 5★ History & Rates Card with REAL Character & Weapon Portrait Icons -->
+      <app:Glass Radius="22" Padding="20,18">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+            <TextBlock Text="5★ Pull History &amp; Rates" Classes="heading" FontSize="17" VerticalAlignment="Center"/>
+            <ListBox x:Name="BannerTabs" Grid.Column="1" Classes="choice">
+              <ListBoxItem Content="Character"/>
+              <ListBoxItem Content="Weapon"/>
+              <ListBoxItem Content="Standard"/>
+              <ListBoxItem Content="Chronicled"/>
+              <ListBoxItem Content="Beginners"/>
+            </ListBox>
+          </Grid>
+
+          <!-- Selected banner detailed stats strip -->
+          <Border Background="#77FFFFFF" BorderBrush="#99FFFFFF" BorderThickness="1" CornerRadius="14" Padding="18,12">
+            <Grid ColumnDefinitions="*,*,*,*">
+              <StackPanel Spacing="2">
+                <TextBlock Text="5★ RATE" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblFiveRate" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Gold}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="AVG 5★ PITY" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblFiveAvg" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Ink}"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock Text="4★ RATE" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblFourRate" FontSize="20" FontWeight="Bold" Foreground="#7E4FA8"/>
+              </StackPanel>
+              <StackPanel Grid.Column="3" Spacing="2">
+                <TextBlock Text="4★ CHAR / WEAPON" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblFourSplit" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Ink}"/>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- 5★ Portrait Pills -->
+          <TextBlock x:Name="LblNoFiveStars" Classes="note" Text="No 5★ pulls recorded on this banner yet." IsVisible="False"/>
+          <ItemsControl x:Name="FiveStarList">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel ItemSpacing="9" LineSpacing="9"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="app:FiveStarPull">
+                <Border CornerRadius="99" Background="{Binding PillBackground}" BorderBrush="{Binding PillBorder}" BorderThickness="1" Padding="4,4,12,4" ToolTip.Tip="{Binding Tooltip}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <!-- Circular character / weapon portrait icon -->
+                    <Border Width="32" Height="32" CornerRadius="16" Background="#FFFFFF" BorderBrush="{Binding PillBorder}" BorderThickness="1" ClipToBounds="True">
+                      <Panel>
+                        <TextBlock Text="★" FontSize="13" Foreground="{Binding PityForeground}" IsVisible="{Binding NeedsPlaceholder}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality"/>
+                      </Panel>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Pity}" FontSize="13.5" FontWeight="Bold" Foreground="{Binding PityForeground}" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </app:Glass>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

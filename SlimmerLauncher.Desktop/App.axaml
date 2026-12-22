@@ -1,61 +1,82 @@
 <Application xmlns="https://github.com/avaloniaui"
+             xmlns:views="using:SlimmerLauncher.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlimmerLauncher.App"
              Name="SlimmerLauncher"
-             RequestedThemeVariant="Dark">
+             RequestedThemeVariant="Light">
   <!-- An empty app menu replaces Avalonia's default "About Avalonia" entry in the macOS menu bar. -->
   <NativeMenu.Menu>
     <NativeMenu/>
   </NativeMenu.Menu>
 
-  <!-- Palette from the logo: crimson wings, silver hair, golden eyes, on a dark plum night. -->
+  <!-- Warm Velvet & Parchment palette inspired by the mascot's silver hair, golden eyes, and crimson wings. -->
   <Application.Resources>
-    <Color x:Key="NightColor">#180A20</Color>
-    <SolidColorBrush x:Key="Night" Color="#180A20"/>
-    <SolidColorBrush x:Key="Dusk" Color="#2A1230"/>
-    <SolidColorBrush x:Key="Ridge" Color="#26FFFFFF"/>
-    <SolidColorBrush x:Key="Silver" Color="#F6F8FF"/>
-    <SolidColorBrush x:Key="Haze" Color="#DCCFE0"/>
-    <SolidColorBrush x:Key="Crystal" Color="#E8334F"/>
-    <SolidColorBrush x:Key="Moon" Color="#F3D78E"/>
-    <SolidColorBrush x:Key="Ember" Color="#FF9C8F"/>
-    <!-- Fluent control parts that would otherwise fall back to black or white -->
+    <Color x:Key="NightColor">#FAF4EE</Color>
+    <SolidColorBrush x:Key="Canvas" Color="#FAF4EE"/>
+    <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Linen" Color="#F3EAE3"/>
+    <SolidColorBrush x:Key="RoseWash" Color="#F9E7EA"/>
+    <SolidColorBrush x:Key="BorderSoft" Color="#E6D8CF"/>
+    <SolidColorBrush x:Key="BorderHover" Color="#D4BEB4"/>
+    <SolidColorBrush x:Key="Ink" Color="#2C1E23"/>
+    <SolidColorBrush x:Key="InkMuted" Color="#6F5A61"/>
+    <SolidColorBrush x:Key="InkSoft" Color="#937E85"/>
+    <SolidColorBrush x:Key="Crimson" Color="#B8253E"/>
+    <SolidColorBrush x:Key="CrimsonLight" Color="#CF324D"/>
+    <SolidColorBrush x:Key="CrimsonDark" Color="#931C31"/>
+    <SolidColorBrush x:Key="Gold" Color="#C89340"/>
+    <SolidColorBrush x:Key="GoldWash" Color="#FDF3E1"/>
+    <SolidColorBrush x:Key="Sage" Color="#2C7A5B"/>
+    <SolidColorBrush x:Key="SageWash" Color="#E6F4EE"/>
+
+    <!-- Legacy keys kept so any code/control fallback stays harmonious -->
+    <SolidColorBrush x:Key="Silver" Color="#2C1E23"/>
+    <SolidColorBrush x:Key="Haze" Color="#6F5A61"/>
+    <SolidColorBrush x:Key="Crystal" Color="#B8253E"/>
+    <SolidColorBrush x:Key="Moon" Color="#C89340"/>
+    <SolidColorBrush x:Key="Ember" Color="#B8253E"/>
+    <SolidColorBrush x:Key="Ridge" Color="#F0E5DD"/>
+
+    <!-- Fluent light control overrides -->
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#59200B26"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#26FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#26FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#33FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#59200B26"/>
-    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#FAF4EE"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#F3EAE3"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#E6D8CF"/>
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FCF9F6"/>
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#E6D8CF"/>
+
     <FontFamily x:Key="Display">avares://SlimmerLauncher/Fonts#Marcellus</FontFamily>
   </Application.Resources>
 
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Dark" Accent="#E8334F" RegionColor="#180A20" ErrorText="#FF9C8F"/>
+        <ColorPaletteResources x:Key="Light" Accent="#B8253E" RegionColor="#FAF4EE" ErrorText="#B8253E"/>
       </FluentTheme.Palettes>
     </FluentTheme>
 
     <Style Selector="Window">
-      <Setter Property="Background" Value="{StaticResource Night}"/>
-      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+      <Setter Property="Background" Value="{StaticResource Canvas}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
       <Setter Property="FontSize" Value="14"/>
     </Style>
     <Style Selector="TextBlock.title">
       <Setter Property="FontFamily" Value="{StaticResource Display}"/>
-      <Setter Property="FontSize" Value="30"/>
+      <Setter Property="FontSize" Value="34"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
     <Style Selector="TextBlock.heading">
       <Setter Property="FontSize" Value="16"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
     <Style Selector="TextBlock.note">
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="LineHeight" Value="19"/>
-      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
@@ -63,62 +84,117 @@
       <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
       <Setter Property="Padding" Value="16,9"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Background" Value="{StaticResource Ridge}"/>
-      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Background" Value="{StaticResource Linen}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="Medium"/>
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#40FFFFFF"/>
-      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+      <Setter Property="Background" Value="#EAE0D8"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderHover}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#14FFFFFF"/>
-      <Setter Property="Foreground" Value="#A98FB0"/>
+      <Setter Property="Background" Value="#F3EDE8"/>
+      <Setter Property="BorderBrush" Value="#EAE0D8"/>
+      <Setter Property="Foreground" Value="#B09FA5"/>
     </Style>
+
     <Style Selector="Button.main">
       <Setter Property="Background">
         <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#F0435C"/>
-          <GradientStop Offset="1" Color="#B5102E"/>
+          <GradientStop Offset="0" Color="#CC2D48"/>
+          <GradientStop Offset="1" Color="#9E1D33"/>
         </LinearGradientBrush>
       </Setter>
+      <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.main:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#FF5C74"/>
+      <Setter Property="Background" Value="#D93652"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+    </Style>
+    <Style Selector="Button.main:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#87172A"/>
       <Setter Property="Foreground" Value="#FFFFFF"/>
     </Style>
     <Style Selector="Button.main:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#14FFFFFF"/>
-      <Setter Property="Foreground" Value="#A98FB0"/>
+      <Setter Property="Background" Value="#E3D7D0"/>
+      <Setter Property="Foreground" Value="#9F8B91"/>
     </Style>
+
+    <Style Selector="Button.soft">
+      <Setter Property="Background" Value="{StaticResource RoseWash}"/>
+      <Setter Property="BorderBrush" Value="#ECCCD2"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource Crimson}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.soft:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F4D4DA"/>
+      <Setter Property="Foreground" Value="{StaticResource CrimsonDark}"/>
+    </Style>
+
     <Style Selector="Button.quiet">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+    </Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Linen}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
 
     <Style Selector="Button.hero">
-      <Setter Property="CornerRadius" Value="26"/>
-      <Setter Property="FontSize" Value="18"/>
-      <Setter Property="Padding" Value="46,14"/>
+      <Setter Property="CornerRadius" Value="28"/>
+      <Setter Property="FontSize" Value="19"/>
+      <Setter Property="Padding" Value="38,15"/>
+      <Setter Property="MinWidth" Value="232"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
       <Setter Property="Effect">
-        <DropShadowEffect OffsetX="0" OffsetY="0" BlurRadius="34" Color="#FF3B5C" Opacity="0.55"/>
+        <DropShadowEffect OffsetX="0" OffsetY="6" BlurRadius="22" Color="#B8253E" Opacity="0.30"/>
       </Setter>
     </Style>
+
     <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
-      <Setter Property="Background" Value="#F2301434"/>
-      <Setter Property="BorderBrush" Value="#40FFFFFF"/>
-      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Effect">
+        <DropShadowEffect OffsetX="0" OffsetY="8" BlurRadius="24" Color="#3D262D" Opacity="0.14"/>
+      </Setter>
     </Style>
 
     <Style Selector="Expander">
-      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
-    <!-- Segmented choice -->
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <!-- Warm segmented choice -->
     <Style Selector="ListBox.choice">
-      <Setter Property="Background" Value="#40100616"/>
+      <Setter Property="Background" Value="{StaticResource Linen}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="12"/>
       <Setter Property="Padding" Value="3"/>
       <Setter Property="ItemsPanel">
@@ -126,30 +202,140 @@
       </Setter>
     </Style>
     <Style Selector="ListBox.choice ListBoxItem">
-      <Setter Property="Padding" Value="14,7"/>
-      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="14,6"/>
+      <Setter Property="CornerRadius" Value="9"/>
       <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ListBox.choice ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E8DDD5"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
     </Style>
     <Style Selector="ListBox.choice ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Ridge}"/>
-      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{StaticResource Crimson}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
-    <!-- Top navigation -->
-    <Style Selector="ListBox.nav">
+    <!-- Friendly labeled sidebar navigation -->
+    <Style Selector="ListBox.rail">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="ItemsPanel">
-        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate>
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem">
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontWeight" Value="Medium"/>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem StackPanel, Button.railbutton StackPanel">
+      <Setter Property="Orientation" Value="Horizontal"/>
+      <Setter Property="Spacing" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem PathIcon, Button.railbutton PathIcon">
+      <Setter Property="Width" Value="18"/>
+      <Setter Property="Height" Value="18"/>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem TextBlock, Button.railbutton TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Linen}"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+    <Style Selector="ListBox.rail ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource RoseWash}"/>
+      <Setter Property="Foreground" Value="{StaticResource Crimson}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.railbutton">
+      <Setter Property="Background" Value="{StaticResource Linen}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource BorderSoft}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="CornerRadius" Value="14"/>
+      <Setter Property="Padding" Value="14,11"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    </Style>
+    <Style Selector="Button.railbutton:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#EAE0D8"/>
+      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+    </Style>
+
+    <!-- Smooth liquid slide + fade page transition -->
+    <Style Selector=":is(Control).page">
+      <Setter Property="RenderTransform" Value="translateY(0px)"/>
+    </Style>
+    <Style Selector=":is(Control).page[IsVisible=True]">
+      <Style.Animations>
+        <Animation Duration="0:0:0.32" Easing="CubicEaseOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="TranslateTransform.Y" Value="12"/>
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1"/>
+            <Setter Property="TranslateTransform.Y" Value="0"/>
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+
+    <!-- Clear, friendly nation cards -->
+    <Style Selector="ToggleButton.nation">
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut"/>
+        </Transitions>
       </Setter>
+      <Setter Property="Template"><ControlTemplate><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/></ControlTemplate></Setter>
     </Style>
-    <Style Selector="ListBox.nav ListBoxItem">
-      <Setter Property="Padding" Value="14,8"/>
-      <Setter Property="CornerRadius" Value="10"/>
-      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+    <Style Selector="ToggleButton.nation:pointerover"><Setter Property="RenderTransform" Value="translateY(-2px)"/></Style>
+    <Style Selector="ToggleButton.nation:disabled"><Setter Property="Opacity" Value="0.52"/></Style>
+    <Style Selector="ToggleButton.nation Border.card">
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#E6D8CF"/>
+      <Setter Property="BorderThickness" Value="1.25"/>
     </Style>
-    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{StaticResource Ridge}"/>
-      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+    <Style Selector="ToggleButton.nation:pointerover Border.card">
+      <Setter Property="BorderBrush" Value="#CFAEB5"/>
+    </Style>
+    <Style Selector="ToggleButton.nation:checked Border.card">
+      <Setter Property="Background" Value="#FFF9F8"/>
+      <Setter Property="BorderBrush" Value="#D78E9B"/>
+      <Setter Property="BorderThickness" Value="1.5"/>
+    </Style>
+    <Style Selector="ToggleButton.nation Border.checkbox">
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#CBB9B0"/>
+      <Setter Property="BorderThickness" Value="1.75"/>
+    </Style>
+    <Style Selector="ToggleButton.nation:checked Border.checkbox">
+      <Setter Property="Background" Value="#B8253E"/>
+      <Setter Property="BorderBrush" Value="#B8253E"/>
+    </Style>
+    <Style Selector="ToggleButton.nation Path.tickmark"><Setter Property="IsVisible" Value="False"/></Style>
+    <Style Selector="ToggleButton.nation:checked Path.tickmark"><Setter Property="IsVisible" Value="True"/></Style>
+
+    <!-- Mascot floats gently while active -->
+    <Style Selector="views|PlayView.alive Image.heroine">
+      <Style.Animations>
+        <Animation Duration="0:0:5.5" IterationCount="Infinite" PlaybackDirection="Alternate" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="TranslateTransform.Y" Value="-6"/></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="TranslateTransform.Y" Value="7"/></KeyFrame>
+        </Animation>
+      </Style.Animations>
     </Style>
   </Application.Styles>
 </Application>

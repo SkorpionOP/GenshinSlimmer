@@ -2,89 +2,123 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:SlimmerLauncher"
              x:Class="SlimmerLauncher.Views.PlayView">
-  <ScrollViewer>
-    <StackPanel Margin="28,8,28,28" Spacing="16">
+  <Grid ColumnDefinitions="1.12*,0.95*" Margin="28,22,26,20" ColumnSpacing="18">
 
-      <!-- Straight on the sky, no panel -->
-        <Grid ColumnDefinitions="*,Auto" Margin="8,20,20,20" ColumnSpacing="24">
-          <StackPanel VerticalAlignment="Center" Spacing="8">
-            <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="62"/>
-            <TextBlock x:Name="LblVersion" FontSize="16"/>
-            <TextBlock x:Name="LblHint" Classes="note" MaxWidth="520" HorizontalAlignment="Left"/>
-            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,0">
-              <Button x:Name="BtnPlay" Content="Play" Classes="main hero" Click="BtnPlay_Click"/>
-              <Button x:Name="BtnChoose" Content="Choose game folder" Classes="main hero" IsVisible="False" Click="BtnChoose_Click"/>
+    <!-- Left: clear, calm launch & status column -->
+    <ScrollViewer VerticalScrollBarVisibility="Hidden">
+      <StackPanel VerticalAlignment="Center" Spacing="13" Margin="0,0,6,0">
+        <!-- Title & version pill -->
+        <StackPanel Spacing="8">
+          <Border HorizontalAlignment="Left" CornerRadius="99" Background="#F9E7EA" BorderBrush="#ECCCD2" BorderThickness="1" Padding="12,4">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse x:Name="VersionDot" Width="8" Height="8" VerticalAlignment="Center" Fill="#C89340"/>
+              <TextBlock x:Name="LblVersion" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
             </StackPanel>
-          </StackPanel>
-          <Image Grid.Column="1" Source="avares://SlimmerLauncher/Assets/logo.png" Width="290" Height="290" Margin="0,-10" RenderOptions.BitmapInterpolationMode="HighQuality"/>
-        </Grid>
+          </Border>
+          <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="50" LineHeight="52" TextWrapping="Wrap" Foreground="{StaticResource Ink}" Margin="-2,0,0,0"/>
+          <TextBlock x:Name="LblHint" Classes="note" FontSize="14" Foreground="{StaticResource InkMuted}"/>
+        </StackPanel>
 
-      <!-- Update: only shown when there is one -->
-      <app:Glass x:Name="PnlUpdate" Padding="24,20" IsVisible="False">
-        <StackPanel Spacing="14">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-            <StackPanel Spacing="4">
-              <TextBlock x:Name="LblUpdateTitle" Classes="heading"/>
-              <TextBlock x:Name="LblUpdateDetail" Classes="note"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-              <Button x:Name="BtnUpdate" Content="Check download size" Classes="main" Click="BtnUpdate_Click"/>
-              <Button x:Name="BtnCancel" Content="Cancel" IsVisible="False" Click="BtnCancel_Click"/>
-            </StackPanel>
-          </Grid>
+        <!-- Primary Launch Button -->
+        <Panel HorizontalAlignment="Left" Margin="0,4,0,4">
+          <Button x:Name="BtnPlay" Content="Play" Classes="main hero" Click="BtnPlay_Click"/>
+          <Button x:Name="BtnChoose" Content="Choose game folder" Classes="main hero" IsVisible="False" Click="BtnChoose_Click"/>
+        </Panel>
 
-          <StackPanel x:Name="PnlProgress" Spacing="8" IsVisible="False">
-            <ProgressBar x:Name="ProgUpdate" Maximum="100" Height="8" CornerRadius="4"/>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-              <TextBlock x:Name="LblProgress" Classes="note" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="LblSpeed" Grid.Column="1" Classes="note" Foreground="{StaticResource Silver}"/>
+        <!-- Update card: only shown when an update is available -->
+        <app:Glass x:Name="PnlUpdate" Radius="20" Padding="18,14" IsVisible="False">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+              <StackPanel Spacing="3" VerticalAlignment="Center">
+                <TextBlock x:Name="LblUpdateTitle" Classes="heading"/>
+                <TextBlock x:Name="LblUpdateDetail" Classes="note"/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button x:Name="BtnUpdate" Content="Check download size" Classes="main" CornerRadius="12" Click="BtnUpdate_Click"/>
+                <Button x:Name="BtnCancel" Content="Cancel" CornerRadius="12" IsVisible="False" Click="BtnCancel_Click"/>
+              </StackPanel>
             </Grid>
-          </StackPanel>
 
-          <StackPanel x:Name="PnlOptions" Orientation="Horizontal" Spacing="24">
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="New cutscenes for" VerticalAlignment="Center" FontSize="13"/>
-              <ComboBox x:Name="CmbTraveler" Width="170">
-                <ComboBoxItem Content="Both Travelers"/>
-                <ComboBoxItem Content="Aether only"/>
-                <ComboBoxItem Content="Lumine only"/>
-              </ComboBox>
+            <StackPanel x:Name="PnlProgress" Spacing="7" IsVisible="False">
+              <ProgressBar x:Name="ProgUpdate" Maximum="100" Height="8" CornerRadius="4"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <TextBlock x:Name="LblProgress" Classes="note" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="LblSpeed" Grid.Column="1" Classes="note" Foreground="{StaticResource Ink}"/>
+              </Grid>
             </StackPanel>
-            <CheckBox x:Name="ChkSkipUgc" Content="Skip Wonderland audio I don't have" FontSize="13"/>
-          </StackPanel>
-        </StackPanel>
-      </app:Glass>
 
-      <!-- Storage -->
-      <app:Glass x:Name="PnlStorage" Padding="24,20" IsVisible="False">
-        <StackPanel Spacing="14">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-            <StackPanel Spacing="4">
-              <TextBlock x:Name="LblStorage" Classes="heading"/>
-              <TextBlock x:Name="LblStorageDetail" Classes="note"/>
-            </StackPanel>
-            <Button Grid.Column="1" Content="Free up space" VerticalAlignment="Top" Click="BtnSpace_Click"/>
-          </Grid>
-          <app:ShareBar x:Name="Strip" Height="18"/>
-          <ItemsControl x:Name="Legend">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><WrapPanel ItemSpacing="20" LineSpacing="6"/></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="app:Share">
-                <StackPanel Orientation="Horizontal" Spacing="7">
-                  <Ellipse Width="9" Height="9" Fill="{Binding Brush}" VerticalAlignment="Center"/>
-                  <TextBlock Text="{Binding Label}" FontSize="12.5" Foreground="{StaticResource Haze}"/>
+            <Border Height="1" Background="#EFE4DD" Margin="0,2"/>
+            <WrapPanel x:Name="PnlOptions" ItemSpacing="18" LineSpacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="New cutscenes:" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource InkMuted}"/>
+                <ComboBox x:Name="CmbTraveler" Width="156">
+                  <ComboBoxItem Content="Both Travelers"/>
+                  <ComboBoxItem Content="Aether only"/>
+                  <ComboBoxItem Content="Lumine only"/>
+                </ComboBox>
+              </StackPanel>
+              <CheckBox x:Name="ChkSkipUgc" Content="Skip missing Wonderland audio" FontSize="13" VerticalAlignment="Center"/>
+            </WrapPanel>
+          </StackPanel>
+        </app:Glass>
+
+        <!-- Storage snapshot card: always easy to read at a glance -->
+        <app:Glass x:Name="PnlStorage" Radius="20" Padding="18,14" IsVisible="False">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
+              <StackPanel Spacing="2" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse x:Name="Dot" Width="10" Height="10" VerticalAlignment="Center" Fill="#C89340"/>
+                  <TextBlock x:Name="LblStorage" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
                 </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </app:Glass>
+                <TextBlock x:Name="LblStorageDetail" Classes="note" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+              <Button Grid.Column="1" Content="Free up space" Classes="soft" CornerRadius="12" Padding="15,8" VerticalAlignment="Center" Click="BtnSpace_Click"/>
+            </Grid>
+            <app:ShareBar x:Name="StorageBar" Height="8"/>
+          </StackPanel>
+        </app:Glass>
 
-      <app:Glass Padding="18,11" Radius="14" HorizontalAlignment="Left">
-        <TextBlock x:Name="LblTip" Classes="note"/>
-      </app:Glass>
-    </StackPanel>
-  </ScrollViewer>
+        <!-- Friendly platform tip -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="2,2,0,0">
+          <Ellipse Width="6" Height="6" Fill="#C89340" VerticalAlignment="Top" Margin="0,7,0,0"/>
+          <TextBlock x:Name="LblTip" Grid.Column="1" Classes="note" FontSize="12.5" TextWrapping="Wrap"/>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Right: mascot framed before a warm sunlit medallion & storage halo -->
+    <Viewbox Grid.Column="1" Stretch="Uniform" MaxHeight="660" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <Panel Width="560" Height="560">
+        <!-- Soft warm ambient blush aura -->
+        <Ellipse Width="550" Height="550" IsHitTestVisible="False">
+          <Ellipse.Fill>
+            <RadialGradientBrush>
+              <GradientStop Offset="0.4" Color="#55F5C2BE"/>
+              <GradientStop Offset="1" Color="#00F5C2BE"/>
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+        <!-- Delicate outer gold compass ring -->
+        <Ellipse Width="524" Height="524" Stroke="#33C89340" StrokeThickness="1.2" IsHitTestVisible="False"/>
+        <!-- Sunlit alabaster-champagne medallion behind the mascot -->
+        <Ellipse Width="420" Height="420" IsHitTestVisible="False">
+          <Ellipse.Fill>
+            <RadialGradientBrush Center="40%,30%" GradientOrigin="40%,30%" RadiusX="78%" RadiusY="78%">
+              <GradientStop Offset="0" Color="#FFFFFF"/>
+              <GradientStop Offset="0.58" Color="#FAF0E8"/>
+              <GradientStop Offset="1" Color="#F0D8D6"/>
+            </RadialGradientBrush>
+          </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Width="420" Height="420" Stroke="#44C89340" StrokeThickness="1.2" IsHitTestVisible="False"/>
+        <!-- Interactive storage halo -->
+        <app:Ring x:Name="Halo" Width="486" Height="486" Thickness="12"/>
+        <!-- Mascot -->
+        <Image Classes="heroine" Source="avares://SlimmerLauncher/Assets/logo.png" Width="492" Height="492" IsHitTestVisible="False" RenderOptions.BitmapInterpolationMode="HighQuality">
+          <Image.RenderTransform><TranslateTransform/></Image.RenderTransform>
+        </Image>
+      </Panel>
+    </Viewbox>
+  </Grid>
 </UserControl>
