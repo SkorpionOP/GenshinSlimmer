@@ -491,6 +491,7 @@ public static class SophonUpdaterService
                         }
                         catch (Exception ex)
                         {
+                            ct.ThrowIfCancellationRequested(); // a cancel is not a failed patch
                             log($"SharpHDiff fallback on {op.RelativePath}: {ex.Message}");
                             ok = false;
                         }
