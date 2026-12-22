@@ -4,6 +4,7 @@
 //   dotnet run -- --shots <dir>      also renders every page to PNG (writes SlimmerLauncher's settings file!)
 using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -115,6 +116,7 @@ try
     Check(!Directory.EnumerateFileSystemEntries(tmp, "*", SearchOption.AllDirectories).Any(p => Path.GetRelativePath(tmp, p).Contains('\\') && Path.DirectorySeparatorChar == '/'), "no file names containing backslashes");
 
     if (args.Contains("--live")) await LiveUpdate();
+    if (args.Contains("--patch")) await LivePatch();
     int shots = Array.IndexOf(args, "--shots");
     if (shots >= 0) Screenshots(args[shots + 1]);
 }
@@ -153,6 +155,91 @@ async Task LiveUpdate()
     Console.WriteLine($"      live update took {sw.Elapsed.TotalSeconds:F0}s");
 }
 
+// Rebuilds a few genuine files of the previous version, then patches them for real: cancel first, then resume.
+async Task LivePatch()
+{
+    bool fullPatch = Environment.GetEnvironmentVariable("CI") != null; // the 450 MB game executable is only patched in CI
+    var sw = Stopwatch.StartNew();
+    var (main, _) = await SophonUpdaterService.FetchGameBranchesAsync();
+    string from = main.DiffTags.First();
+    CreateInstall(from);
+    using var http = new HttpClient();
+    using var build = JsonDocument.Parse(await http.GetStringAsync("https://sg-public-api.hoyoverse.com/downloader/sophon_chunk/api/getBuild" +
+        $"?branch={main.Branch}&package_id={main.PackageId}&password={main.Password}&plat_app=ddxf5qt290cg&tag={from}"));
+    var entry = build.RootElement.GetProperty("data").GetProperty("manifests").EnumerateArray().First(m => m.GetProperty("matching_field").GetString() == "game");
+    string Prefix(string kind) => entry.GetProperty(kind).GetProperty("url_prefix").GetString()!.TrimEnd('/');
+    var old = ProtoWire.ParseSophonManifestProto(ProtoWire.DecompressZstd(await http.GetByteArrayAsync(
+        $"{Prefix("manifest_download")}/{entry.GetProperty("manifest").GetProperty("id").GetString()}"))).ToDictionary(a => a.Name);
+
+    var install = GameLocatorService.InspectInstall(game);
+    var changed = (await SophonUpdaterService.BuildUpdatePlanAsync(install, main, GenderSkipMode.KeepAll, true)).Operations
+        .Where(o => o.OperationKind == "DownloadOver" && old.ContainsKey(o.RelativePath) && !o.RelativePath.EndsWith("pkg_version")).OrderBy(o => o.TargetSize).ToList();
+    var pick = changed.Where(o => o.TargetSize > 20_000).Take(6)
+        .Concat(changed.Where(o => o.TargetSize is > 3_000_000 and < 30_000_000).Take(2))
+        .Concat(changed.Where(o => fullPatch && o.RelativePath == "GenshinImpact.exe")).DistinctBy(o => o.RelativePath).ToList();
+    foreach (var op in pick)
+    {
+        string path = Path.Combine(game, GamePaths.Native(op.RelativePath));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await using var fs = File.Create(path);
+        foreach (var c in old[op.RelativePath].Chunks.OrderBy(c => c.Offset))
+        {
+            fs.Position = c.Offset;
+            await fs.WriteAsync(ProtoWire.DecompressZstd(await http.GetByteArrayAsync($"{Prefix("chunk_download")}/{c.ChunkName}")));
+        }
+    }
+
+    var plan = await SophonUpdaterService.BuildUpdatePlanAsync(install, main, GenderSkipMode.KeepAll, true);
+    var patches = plan.Operations.Where(o => o.OperationKind == "Patch").ToList();
+    Check(patches.Count >= 5, $"{patches.Count} genuine {from} files ready to patch ({SlimmerEngine.FormatBytes(patches.Sum(o => o.TargetSize))}, {SlimmerEngine.FormatBytes(patches.Sum(o => o.PatchLength))} of patches)");
+    string obsolete = plan.UnusedFilesToDelete.First();
+    Put(Path.Combine(game, GamePaths.Native(obsolete)), "old");
+    UpdatePlan PlanFor(List<UpdateAssetOperation> operations) => new()
+    {
+        CurrentVersion = from, TargetVersion = main.Tag, UpdateAvailable = true, SupportsDeltaPatch = true, Operations = operations,
+        UnusedFilesToDelete = plan.UnusedFilesToDelete, TotalDownloadBytes = operations.Sum(o => o.PatchLength)
+    };
+    var small = PlanFor(patches);
+
+    var log = new System.Collections.Concurrent.ConcurrentQueue<string>();
+    using var cts = new CancellationTokenSource();
+    bool cancelled = false;
+    try { await SophonUpdaterService.ExecuteUpdatePlanAsync(install, small, new CancelAfterFirstFile(cts), log.Enqueue, cts.Token); }
+    catch (OperationCanceledException) { cancelled = true; }
+    Check(cancelled && GameLocatorService.InspectInstall(game).GameVersion == from && patches.All(o => new FileInfo(Path.Combine(game, GamePaths.Native(o.RelativePath))).Length == o.OriginalLength),
+        "cancelled update leaves the game untouched");
+    int kept = Directory.GetFiles(Path.Combine(game, "_slimmer_staging"), "staged_*").Length;
+    Check(kept > 0, $"{kept} finished files kept for resuming");
+
+    // Pretend the app died halfway through applying: obsolete files gone, one new file already in place.
+    File.Delete(Path.Combine(game, GamePaths.Native(obsolete)));
+    var (stagedFile, movedOp) = Directory.GetFiles(Path.Combine(game, "_slimmer_staging"), "staged_*")
+        .Select(f => (f, patches.First(o => Path.GetFileName(f).Contains(o.TargetMd5, StringComparison.OrdinalIgnoreCase)))).First();
+    File.Move(stagedFile, Path.Combine(game, GamePaths.Native(movedOp.RelativePath)), true);
+    var again = await SophonUpdaterService.BuildUpdatePlanAsync(install, main, GenderSkipMode.KeepAll, true);
+    var paths = patches.Select(o => o.RelativePath).ToHashSet();
+    var left = again.Operations.Where(o => paths.Contains(o.RelativePath)).ToList();
+    Check(left.Count < patches.Count && left.All(o => o.RelativePath != movedOp.RelativePath), "after a crash while applying, finished files are recognised");
+    small = PlanFor(left);
+    Put(Path.Combine(game, GamePaths.Native(obsolete)), "old");
+    string removed = Path.Combine(video, "Cs_102_Mengde.usm");
+    File.WriteAllBytes(removed, []);
+
+    // Pressing Cancel while files are being swapped must not leave removed files unprotected.
+    using var late = new CancellationTokenSource();
+    await SophonUpdaterService.ExecuteUpdatePlanAsync(install, small, new CancelWhenApplying(late), log.Enqueue, late.Token);
+    Check(late.IsCancellationRequested && GameLocatorService.InspectInstall(game).GameVersion == main.Tag && SlimmerEngine.GetStubbedFileMap(game).FileNames.Count > 0
+        && File.ReadLines(Path.Combine(persist, "res_versions_persist")).Any(l => l.Contains("Cs_102_Mengde") && l.Contains("\"fileSize\": 0")),
+        "a late cancel still finishes the update and protects removed files");
+    foreach (var l in log) Console.WriteLine("      " + l);
+    Check(patches.All(o => Convert.ToHexString(System.Security.Cryptography.MD5.HashData(File.ReadAllBytes(Path.Combine(game, GamePaths.Native(o.RelativePath))))).Equals(o.TargetMd5, StringComparison.OrdinalIgnoreCase)),
+        $"resumed update: every patched file matches HoYoverse's {main.Tag} MD5");
+    Check(!log.Any(l => l.Contains("fallback") || l.Contains("full Sophon chunks")), "binary patching worked without falling back to full downloads");
+    if (fullPatch) Check(patches.Any(o => o.RelativePath == "GenshinImpact.exe"), "GenshinImpact.exe patched (this is how Yaagl recognises the new version)");
+    Check(!File.Exists(Path.Combine(game, GamePaths.Native(obsolete))) && !Directory.Exists(Path.Combine(game, "_slimmer_staging")), "obsolete file and staging folder removed");
+    Console.WriteLine($"      live patch took {sw.Elapsed.TotalSeconds:F0}s");
+}
+
 void Screenshots(string dir)
 {
     Directory.CreateDirectory(dir);
@@ -189,4 +276,14 @@ void Screenshots(string dir)
     Shoot("5-play-small", 600);
     w.ShowPage(1);
     Shoot("6-space-small", 600);
+}
+
+sealed class CancelWhenApplying(CancellationTokenSource cts) : IProgress<UpdateProgressReport>
+{
+    public void Report(UpdateProgressReport r) { if (r.Stage.StartsWith("Applying")) cts.Cancel(); }
+}
+
+sealed class CancelAfterFirstFile(CancellationTokenSource cts) : IProgress<UpdateProgressReport>
+{
+    public void Report(UpdateProgressReport r) { if (r.CompletedItems > 0) cts.Cancel(); }
 }

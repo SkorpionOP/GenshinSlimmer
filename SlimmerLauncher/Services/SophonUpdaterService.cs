@@ -569,6 +569,9 @@ public static class SophonUpdaterService
             return;
         }
 
+        // Last point where cancelling is safe: from here on the update must finish, or removed files would lose their protection.
+        ct.ThrowIfCancellationRequested();
+
         // Apply staged files cleanly onto live game directory
         progress.Report(new UpdateProgressReport
         {
@@ -645,7 +648,7 @@ public static class SophonUpdaterService
         }
 
         // If live server revision is already reachable for TargetVersion, apply it too
-        var liveRev = await DispatchRevisionService.FetchLiveRevisionsAsync(gameRoot, null, ct).ConfigureAwait(false);
+        var liveRev = await DispatchRevisionService.FetchLiveRevisionsAsync(gameRoot, null, CancellationToken.None).ConfigureAwait(false);
         if (liveRev.Success && !string.IsNullOrEmpty(liveRev.ResRevision))
         {
             DispatchRevisionService.ApplyResourceRevision(gameRoot, liveRev.ResRevision, liveRev.SilenceRevision, liveRev.DataRevision, liveRev.AudioRevision);

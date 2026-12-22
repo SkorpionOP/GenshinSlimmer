@@ -8,9 +8,17 @@ namespace SlimmerLauncher;
 /// <summary>Wraps every action that writes to the game folder: checks it is safe first, and reports failures instead of crashing.</summary>
 public static class GameGuard
 {
+    private static bool _busy; // UI thread only
+
     public static async Task RunAsync(Visual owner, string gamePath, string actionName, Func<Task> action,
         bool yaaglMustBeClosed = false, bool allowPendingPatch = false)
     {
+        if (_busy)
+        {
+            await Dialog.ShowAsync(owner, $"Can't {actionName} right now", "Another task is still running. Wait for it to finish first.");
+            return;
+        }
+        _busy = true;
         try
         {
             if (await WhyBlockedAsync(gamePath, yaaglMustBeClosed, allowPendingPatch) is { } reason)
@@ -29,6 +37,7 @@ public static class GameGuard
                 : "";
             await Dialog.ShowAsync(owner, $"Couldn't {actionName}", ex.Message + hint);
         }
+        finally { _busy = false; }
     }
 
     public static async Task<string?> WhyBlockedAsync(string gamePath, bool yaaglMustBeClosed, bool allowPendingPatch)

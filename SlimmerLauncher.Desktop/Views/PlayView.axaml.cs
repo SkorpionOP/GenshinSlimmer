@@ -185,6 +185,14 @@ public partial class PlayView : UserControl
     private void ShowProgress(UpdateProgressReport r)
     {
         if (!IsUpdating) return; // late report after completion or cancel
+        if (r.Stage.StartsWith("Applying"))
+        {
+            BtnCancel.IsEnabled = false; // files are being swapped; this part always finishes
+            ProgUpdate.Value = 100;
+            LblProgress.Text = "Putting the new files in place. Keep SlimmerLauncher open.";
+            LblSpeed.Text = "";
+            return;
+        }
         ProgUpdate.Value = r.TotalBytesToDownload > 0 ? Math.Clamp(100.0 * r.BytesDownloaded / r.TotalBytesToDownload, 0, 100) : 0;
         LblProgress.Text = $"{r.CompletedItems} of {r.TotalItems} files. {Path.GetFileName(r.CurrentFile)}";
         string text = $"{SlimmerEngine.FormatBytes(r.BytesDownloaded)} of {SlimmerEngine.FormatBytes(r.TotalBytesToDownload)}";

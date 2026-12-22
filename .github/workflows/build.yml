@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: arm64, os: macos-15 }
+          - { arch: arm64, os: macos-latest }
           - { arch: x64, os: macos-15-intel }
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +28,7 @@ jobs:
         with: { dotnet-version: 8.0.x }
 
       - name: Engine and GUI checks
-        run: dotnet run --project SlimmerLauncher.Tests -- --live --shots "$PWD/shots"
+        run: dotnet run --project SlimmerLauncher.Tests -- --live --patch --shots "$PWD/shots"
 
       - name: Build app bundle
         run: bash SlimmerLauncher.Desktop/build-app.sh ${{ matrix.arch }}
@@ -59,7 +59,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: 8.0.x }
       - name: Engine and GUI checks
-        run: dotnet run --project SlimmerLauncher.Tests -- --live --shots shots
+        run: dotnet run --project SlimmerLauncher.Tests -- --live --patch --shots shots
 
       - name: Publish
         shell: pwsh
