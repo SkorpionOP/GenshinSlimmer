@@ -39,18 +39,18 @@ public static class Dialog
             var card = new Glass
             {
                 Width = 480,
-                Radius = 24,
-                Tint = Color.Parse("#FFFFFFFF"),
-                Padding = new Thickness(30, 26),
+                Radius = 28,
+                Tint = Color.Parse("#CC1E132E"),
+                Padding = new Thickness(32, 28),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new StackPanel
                 {
-                    Spacing = 12,
-                    Children = { heading, new TextBlock { Text = message, FontSize = 14, LineHeight = 21, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#5E4B51")) }, buttons }
+                    Spacing = 14,
+                    Children = { heading, new TextBlock { Text = message, FontSize = 14, LineHeight = 21, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#EFE9F6")) }, buttons }
                 }
             };
-            var overlay = new Panel { Background = new SolidColorBrush(Color.Parse("#663A242B")), Children = { card } };
+            var overlay = new Panel { Background = new SolidColorBrush(Color.Parse("#700C0618")), Children = { card } };
             overlay.Classes.Add("page");
             KeyboardNavigation.SetTabNavigation(overlay, KeyboardNavigationMode.Cycle);
             window.DialogHost.Children.Add(overlay);

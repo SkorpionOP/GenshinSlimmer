@@ -19,15 +19,15 @@ public sealed record WishItem
 
 public sealed class FiveStarPull(string name, int pity, string time, string bannerName, string itemType, int softPity) : INotifyPropertyChanged
 {
-    private static readonly IBrush EarlyBg = Brush.Parse("#E6F4EE");
-    private static readonly IBrush EarlyBorder = Brush.Parse("#B8DCCD");
-    private static readonly IBrush EarlyFg = Brush.Parse("#236B4E");
-    private static readonly IBrush MidBg = Brush.Parse("#FDF3E1");
-    private static readonly IBrush MidBorder = Brush.Parse("#E9CFA0");
-    private static readonly IBrush MidFg = Brush.Parse("#9A6716");
-    private static readonly IBrush LateBg = Brush.Parse("#FBE7EA");
-    private static readonly IBrush LateBorder = Brush.Parse("#EBBEC6");
-    private static readonly IBrush LateFg = Brush.Parse("#A61E36");
+    private static readonly IBrush EarlyBg = Brush.Parse("#384EE6A8");
+    private static readonly IBrush EarlyBorder = Brush.Parse("#777CE8B8");
+    private static readonly IBrush EarlyFg = Brush.Parse("#9AF2CB");
+    private static readonly IBrush MidBg = Brush.Parse("#38FFD479");
+    private static readonly IBrush MidBorder = Brush.Parse("#77FFD479");
+    private static readonly IBrush MidFg = Brush.Parse("#FFE19E");
+    private static readonly IBrush LateBg = Brush.Parse("#40FF5A7A");
+    private static readonly IBrush LateBorder = Brush.Parse("#77FF8FA6");
+    private static readonly IBrush LateFg = Brush.Parse("#FFB0C2");
 
     private Bitmap? _icon = WishIconService.TryGetCached(name, itemType);
 
@@ -66,13 +66,13 @@ public sealed record BannerDefinition(string Code, string Name, int HardPity, in
 
 public sealed class BannerStats
 {
-    private static readonly IBrush IntertwinedTint = Brush.Parse("#F9E7EA");
-    private static readonly IBrush IntertwinedBorder = Brush.Parse("#ECCCD2");
-    private static readonly IBrush AcquaintTint = Brush.Parse("#E8F1FA");
-    private static readonly IBrush AcquaintBorder = Brush.Parse("#C7DBEE");
-    private static readonly IBrush PityHigh = Brush.Parse("#B8253E");
-    private static readonly IBrush PityMid = Brush.Parse("#B57618");
-    private static readonly IBrush PityLow = Brush.Parse("#C89340");
+    private static readonly IBrush IntertwinedTint = Brush.Parse("#38FF7596");
+    private static readonly IBrush IntertwinedBorder = Brush.Parse("#66FFB0C4");
+    private static readonly IBrush AcquaintTint = Brush.Parse("#386CB8FF");
+    private static readonly IBrush AcquaintBorder = Brush.Parse("#66A8D6FF");
+    private static readonly IBrush PityHigh = Brush.Parse("#FF7590");
+    private static readonly IBrush PityMid = Brush.Parse("#FFB870");
+    private static readonly IBrush PityLow = Brush.Parse("#FFD479");
 
     private static Bitmap? _intertwinedIcon;
     private static Bitmap? _acquaintIcon;

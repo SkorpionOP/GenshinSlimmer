@@ -36,7 +36,7 @@ public sealed class Ring : Control
         if (r <= 0) return;
         var mid = new Point(Bounds.Width / 2, Bounds.Height / 2);
         c.DrawEllipse(Brushes.Transparent, null, mid, r + Thickness, r + Thickness);
-        c.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#EADDD5")), Thickness), mid, r, r);
+        c.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#38FFFFFF")), Thickness), mid, r, r);
 
         double t = _sweep.IsRunning ? Math.Min(_sweep.Elapsed.TotalSeconds / 1.0, 1) : 1;
         double grown = 1 - Math.Pow(1 - t, 3), at = 0;

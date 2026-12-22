@@ -18,14 +18,14 @@ public sealed class PullChart : Control
         EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
         GradientStops =
         {
-            new GradientStop(Color.Parse("#66B8253E"), 0),
-            new GradientStop(Color.Parse("#14B8253E"), 1)
+            new GradientStop(Color.Parse("#66FF5A7A"), 0),
+            new GradientStop(Color.Parse("#10FF5A7A"), 1)
         }
     };
-    private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.Parse("#B8253E")), 2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#EFE4DD")), 1);
-    private static readonly IBrush GoldBrush = new SolidColorBrush(Color.Parse("#C89340"));
-    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#8B767D"));
+    private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.Parse("#FF7590")), 2.2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#33FFFFFF")), 1);
+    private static readonly IBrush GoldBrush = new SolidColorBrush(Color.Parse("#FFD479"));
+    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#E6DFF0"));
 
     static PullChart() => AffectsRender<PullChart>(PointsProperty);
 

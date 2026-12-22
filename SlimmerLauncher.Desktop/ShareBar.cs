@@ -7,7 +7,7 @@ namespace SlimmerLauncher;
 /// <summary>A rounded track filled by coloured shares. Values are fractions of the whole; the rest stays empty.</summary>
 public sealed class ShareBar : Control
 {
-    private static readonly IBrush Track = new SolidColorBrush(Color.Parse("#EDE1DA"));
+    private static readonly IBrush Track = new SolidColorBrush(Color.Parse("#33FFFFFF"));
 
     public static readonly StyledProperty<IReadOnlyList<Share>?> SharesProperty =
         AvaloniaProperty.Register<ShareBar, IReadOnlyList<Share>?>(nameof(Shares));

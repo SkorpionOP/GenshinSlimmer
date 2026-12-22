@@ -10,12 +10,12 @@ namespace SlimmerLauncher;
 /// <summary>One removable category, presented for the storage strip and the "Free up space" list.</summary>
 public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
 {
-    // Rich elemental accents tuned for crisp readability on warm white parchment cards.
+    // Luminous elemental accents that pop crisply inside translucent Liquid Glass cards.
     private static readonly Dictionary<string, string> Colours = new()
     {
-        ["Mondstadt"] = "#2C9D82", ["Liyue"] = "#C88928", ["Inazuma"] = "#7B5AC4", ["Sumeru"] = "#5E9634",
-        ["Fontaine"] = "#2F7AC9", ["Natlan"] = "#D45735", ["NodKrai"] = "#5C6899", ["Snezhnaya72"] = "#3A9BB8",
-        ["Snezhnaya73"] = "#2D7FA8", ["Misc"] = "#6E79A1", ["UGC"] = "#B85C8E", ["Boy"] = "#B58B2E", ["Girl"] = "#C96A88"
+        ["Mondstadt"] = "#6FDCC0", ["Liyue"] = "#F6C56B", ["Inazuma"] = "#C1A2FA", ["Sumeru"] = "#A3DB6B",
+        ["Fontaine"] = "#6CB8FF", ["Natlan"] = "#FF9273", ["NodKrai"] = "#DCE2F8", ["Snezhnaya72"] = "#A7E6F5",
+        ["Snezhnaya73"] = "#7CC9EE", ["Misc"] = "#9FAEE0", ["UGC"] = "#F0A8D4", ["Boy"] = "#F2D285", ["Girl"] = "#F7B2C8"
     };
 
     public RegionCategoryDefinition Definition => row.Definition;
@@ -46,7 +46,7 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
     private Geometry? _glyph;
     private IBrush? _wash;
     public IBrush Brush { get; } = Avalonia.Media.Brush.Parse(Colours.GetValueOrDefault(row.Definition.Id, "#8C9ACB"));
-    public IBrush DetailBrush { get; } = Avalonia.Media.Brush.Parse(row.Definition.IsWarning ? "#B46910" : "#6F5A61");
+    public IBrush DetailBrush { get; } = Avalonia.Media.Brush.Parse(row.Definition.IsWarning ? "#FFD479" : "#E6DFF0");
     public long Bytes => row.ActiveBytes;
     // Parsed lazily on the UI thread because StreamGeometry is an AvaloniaObject.
     public Geometry Glyph => _glyph ??= Geometry.Parse(Glyphs.GetValueOrDefault(row.Definition.Id, "M12,2 L22,12 L12,22 L2,12 Z"));

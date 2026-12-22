@@ -3,63 +3,62 @@
              xmlns:app="using:SlimmerLauncher"
              x:Class="SlimmerLauncher.Views.HotfixView">
   <ScrollViewer>
-    <StackPanel Margin="28,22,26,22" Spacing="18" MaxWidth="820" HorizontalAlignment="Left">
-      <StackPanel Spacing="4">
-        <TextBlock Text="Hotfix sync" Classes="title" FontSize="36"/>
-        <TextBlock Classes="note" Text="Small server-side hotfixes can make Genshin redownload removed cutscenes at login. Keeping both numbers matched stops that. Play checks this for you automatically."/>
+    <StackPanel Margin="38,20,34,26" Spacing="22" MaxWidth="860" HorizontalAlignment="Center">
+      <StackPanel Spacing="5" HorizontalAlignment="Center">
+        <TextBlock Text="Hotfix sync" Classes="title" FontSize="38" HorizontalAlignment="Center"/>
+        <TextBlock Classes="note" TextAlignment="Center" MaxWidth="620" Text="Small server-side hotfixes can make Genshin redownload removed cutscenes at login. Keeping both numbers matched stops that. Play checks this automatically."/>
       </StackPanel>
 
-      <!-- Clear, readable sync card -->
-      <app:Glass Radius="24" Padding="26,24" Tint="#B0FFFFFF">
-        <StackPanel Spacing="20">
+      <!-- Liquid Glass Sync Card -->
+      <app:Glass Radius="30" Padding="32,28">
+        <StackPanel Spacing="24">
           <Grid ColumnDefinitions="*,Auto,*">
-            <Border Background="{StaticResource Linen}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="16" Padding="20,18">
-              <StackPanel Spacing="4">
-                <TextBlock Text="ON THIS COMPUTER" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="{StaticResource InkSoft}"/>
-                <TextBlock x:Name="LblLocal" Text="Unknown" FontFamily="{StaticResource Display}" FontSize="32" Foreground="{StaticResource Ink}"/>
+            <Border Background="#22FFFFFF" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="20" Padding="24,20">
+              <StackPanel Spacing="5">
+                <TextBlock Text="ON THIS COMPUTER" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.3" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblLocal" Text="Unknown" FontSize="32" FontWeight="Bold" Foreground="#FFFFFF"/>
               </StackPanel>
             </Border>
 
-            <Panel Grid.Column="1" Width="88">
-              <Rectangle x:Name="Link" Height="2" Fill="#DECFC7" VerticalAlignment="Center" Margin="6,0"/>
-              <Border Width="44" Height="44" CornerRadius="22" Background="#FFFFFF" BorderBrush="#E6D8CF" BorderThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <PathIcon x:Name="LinkIcon" Width="18" Height="18" Foreground="#C89340" Data="M11,3 H13 V14 H11 Z M11,17 H13 V20 H11 Z"/>
+            <Panel Grid.Column="1" Width="96">
+              <Rectangle x:Name="Link" Height="2" Fill="#66FFFFFF" VerticalAlignment="Center" Margin="8,0"/>
+              <Border Width="48" Height="48" CornerRadius="24" Background="#34FFFFFF" BorderBrush="#88FFFFFF" BorderThickness="1.25" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <PathIcon x:Name="LinkIcon" Width="19" Height="19" Foreground="#FFD479" Data="M11,3 H13 V14 H11 Z M11,17 H13 V20 H11 Z"/>
               </Border>
             </Panel>
 
-            <Border Grid.Column="2" Background="{StaticResource Linen}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="16" Padding="20,18">
-              <StackPanel Spacing="4">
-                <TextBlock Text="ON THE SERVER" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.2" Foreground="{StaticResource InkSoft}"/>
-                <TextBlock x:Name="LblServer" Text="Not checked" FontFamily="{StaticResource Display}" FontSize="32" Foreground="{StaticResource Ink}"/>
+            <Border Grid.Column="2" Background="#22FFFFFF" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="20" Padding="24,20">
+              <StackPanel Spacing="5">
+                <TextBlock Text="ON THE SERVER" FontSize="11" FontWeight="SemiBold" LetterSpacing="1.3" Foreground="{StaticResource InkSoft}"/>
+                <TextBlock x:Name="LblServer" Text="Not checked" FontSize="32" FontWeight="Bold" Foreground="#FFFFFF"/>
               </StackPanel>
             </Border>
           </Grid>
 
           <!-- Result banner -->
-          <Border CornerRadius="14" Background="{StaticResource GoldWash}" BorderBrush="#EAD5AE" BorderThickness="1" Padding="16,12" IsVisible="{Binding #LblResult.IsVisible}">
-            <TextBlock x:Name="LblResult" Classes="note" FontSize="13.5" IsVisible="False"/>
+          <Border CornerRadius="16" Background="#30FFD479" BorderBrush="#66FFD479" BorderThickness="1" Padding="18,13" IsVisible="{Binding #LblResult.IsVisible}">
+            <TextBlock x:Name="LblResult" Classes="note" FontSize="13.5" IsVisible="False" TextAlignment="Center"/>
           </Border>
 
-          <!-- Friendly actions -->
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button x:Name="BtnSync" Content="Check and sync" Classes="main" CornerRadius="14" FontSize="15" Padding="26,12" Click="BtnSync_Click"/>
-            <Button x:Name="BtnCheck" Content="Check only" CornerRadius="14" FontSize="15" Padding="22,12" Click="BtnCheck_Click"/>
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+            <Button x:Name="BtnSync" Content="Check and sync" Classes="main" CornerRadius="99" FontSize="15.5" Padding="30,13" Click="BtnSync_Click"/>
+            <Button x:Name="BtnCheck" Content="Check only" CornerRadius="99" FontSize="15.5" Padding="26,13" Click="BtnCheck_Click"/>
           </StackPanel>
         </StackPanel>
       </app:Glass>
 
       <Expander Header="Advanced options" HorizontalAlignment="Stretch">
-        <StackPanel Spacing="16" Margin="6,8">
+        <StackPanel Spacing="16" Margin="8,10">
           <TextBlock x:Name="LblFull" Classes="note"/>
           <StackPanel Spacing="6">
-            <TextBlock Text="Set the revision by hand" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Ink}"/>
-            <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="Set the revision by hand" FontSize="13" FontWeight="Medium" Foreground="#FFFFFF"/>
+            <StackPanel Orientation="Horizontal" Spacing="10">
               <TextBox x:Name="TxtManualR" Width="220" Watermark="For example 50108615"/>
               <Button x:Name="BtnManual" Content="Apply" Click="BtnManual_Click"/>
             </StackPanel>
           </StackPanel>
           <StackPanel Spacing="6">
-            <TextBlock Text="Dispatch seed, if the automatic one is rejected" FontSize="13" FontWeight="Medium" Foreground="{StaticResource Ink}"/>
+            <TextBlock Text="Dispatch seed, if the automatic one is rejected" FontSize="13" FontWeight="Medium" Foreground="#FFFFFF"/>
             <TextBox x:Name="TxtSeed" Width="220" HorizontalAlignment="Left" Watermark="16 hex digits"/>
           </StackPanel>
           <Button x:Name="BtnClean" Content="Clear unfinished downloads" HorizontalAlignment="Left" Click="BtnClean_Click"/>

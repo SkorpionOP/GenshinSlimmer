@@ -76,14 +76,14 @@ public partial class WishView : UserControl
     {
         if (!_install.IsValid)
         {
-            ShowStatus("Choose your game folder first, or use More → Sync from pasted URL.", "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus("Choose your game folder first, or use More → Sync from pasted URL.", "#33FFD479", "#66FFD479", "#FFD479");
             return;
         }
-        ShowStatus("Reading your local game web cache...", "#FDF3E1", "#EAD5AE", "#C89340");
+        ShowStatus("Reading your local game web cache...", "#33FFD479", "#66FFD479", "#FFD479");
         var urlResult = await Task.Run(() => WishHistoryService.ExtractUrl(_install.GamePath));
         if (!urlResult.Success || string.IsNullOrWhiteSpace(urlResult.Url))
         {
-            ShowStatus(urlResult.Message, "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus(urlResult.Message, "#33FFD479", "#66FFD479", "#FFD479");
             return;
         }
         await RunSyncAsync(urlResult.Url);
@@ -94,7 +94,7 @@ public partial class WishView : UserControl
         string url = (TxtPasteUrl.Text ?? "").Trim();
         if (string.IsNullOrWhiteSpace(url))
         {
-            ShowStatus("Paste a wish history URL first.", "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus("Paste a wish history URL first.", "#33FFD479", "#66FFD479", "#FFD479");
             return;
         }
         PastePanel.IsVisible = false;
@@ -109,14 +109,14 @@ public partial class WishView : UserControl
         BtnCancel.IsVisible = true;
         try
         {
-            var progress = new Progress<string>(msg => ShowStatus(msg, "#FDF3E1", "#EAD5AE", "#C89340"));
+            var progress = new Progress<string>(msg => ShowStatus(msg, "#33FFD479", "#66FFD479", "#FFD479"));
             var (db, added, error) = await WishTrackerService.SyncAsync(url, _db, progress, _syncCts.Token);
             _db = db;
             RefreshUI();
 
             if (error != null)
             {
-                ShowStatus(error, "#FBE7EA", "#EBBEC6", "#B8253E");
+                ShowStatus(error, "#38FF5A7A", "#66FF8FA6", "#FF7590");
                 App.Logger.Info($"Wish sync failed: {error}");
             }
             else
@@ -124,17 +124,17 @@ public partial class WishView : UserControl
                 string msg = added == 0
                     ? "Already up to date — no new pulls found."
                     : $"Synced {added:N0} new {(added == 1 ? "pull" : "pulls")}! Total saved: {_db.Items.Count:N0}.";
-                ShowStatus(msg, "#E6F4EE", "#B8DCCD", "#2C7A5B");
+                ShowStatus(msg, "#337CE8B8", "#667CE8B8", "#7CE8B8");
                 App.Logger.Info($"Wish sync: {msg}");
             }
         }
         catch (OperationCanceledException)
         {
-            ShowStatus("Sync cancelled. Any previously saved pulls are kept.", "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus("Sync cancelled. Any previously saved pulls are kept.", "#33FFD479", "#66FFD479", "#FFD479");
         }
         catch (Exception ex)
         {
-            ShowStatus($"Couldn't reach HoYoverse: {ex.Message}", "#FBE7EA", "#EBBEC6", "#B8253E");
+            ShowStatus($"Couldn't reach HoYoverse: {ex.Message}", "#38FF5A7A", "#66FF8FA6", "#FF7590");
             App.Logger.Info($"Wish sync error: {ex}");
         }
         finally
@@ -152,18 +152,18 @@ public partial class WishView : UserControl
     {
         if (!_install.IsValid)
         {
-            ShowStatus("Choose your game folder first.", "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus("Choose your game folder first.", "#33FFD479", "#66FFD479", "#FFD479");
             return;
         }
         var res = await Task.Run(() => WishHistoryService.ExtractUrl(_install.GamePath));
         if (res.Success && res.Url != null && TopLevel.GetTopLevel(this)?.Clipboard is { } cb)
         {
             await cb.SetTextAsync(res.Url);
-            ShowStatus("Copied your wish URL to the clipboard for paimon.moe!", "#E6F4EE", "#B8DCCD", "#2C7A5B");
+            ShowStatus("Copied your wish URL to the clipboard for paimon.moe!", "#337CE8B8", "#667CE8B8", "#7CE8B8");
         }
         else
         {
-            ShowStatus(res.Message, "#FDF3E1", "#EAD5AE", "#C89340");
+            ShowStatus(res.Message, "#33FFD479", "#66FFD479", "#FFD479");
         }
     }
 
@@ -179,6 +179,6 @@ public partial class WishView : UserControl
         _db = new WishDatabase();
         WishTrackerService.Save(_db);
         RefreshUI();
-        ShowStatus("Cleared local wish history.", "#FDF3E1", "#EAD5AE", "#C89340");
+        ShowStatus("Cleared local wish history.", "#33FFD479", "#66FFD479", "#FFD479");
     }
 }

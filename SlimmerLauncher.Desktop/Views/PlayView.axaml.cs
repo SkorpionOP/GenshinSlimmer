@@ -45,7 +45,7 @@ public partial class PlayView : UserControl
         _branch = null;
         _plan = null;
         LblVersion.Text = install.IsValid ? $"Version {install.GameVersion}" : "Game folder not found";
-        VersionDot.Fill = Avalonia.Media.Brush.Parse(install.IsValid ? "#2C7A5B" : "#B8253E");
+        VersionDot.Fill = Avalonia.Media.Brush.Parse(install.IsValid ? "#7CE8B8" : "#FF7590");
         LblHint.Text = install.IsValid ? "Checking for updates..."
             : Platform.IsMac ? "Install the game with Yaagl first, or choose the folder that contains GenshinImpact.exe."
             : "Choose the folder that contains GenshinImpact.exe.";
@@ -59,7 +59,7 @@ public partial class PlayView : UserControl
             var (main, pre) = await SophonUpdaterService.FetchGameBranchesAsync();
             if (!ReferenceEquals(install, _install)) return;
             _branch = install.GameVersion != main.Tag ? main : pre;
-            VersionDot.Fill = Avalonia.Media.Brush.Parse(_branch == null || _branch.IsPreDownload ? "#2C7A5B" : "#C89340");
+            VersionDot.Fill = Avalonia.Media.Brush.Parse(_branch == null || _branch.IsPreDownload ? "#7CE8B8" : "#FFD479");
             LblHint.Text = (_branch == null ? "Up to date." : _branch.IsPreDownload ? $"Up to date. {_branch.Tag} can be downloaded early." : $"Version {_branch.Tag} is available.") + hint;
             App.Logger.Info($"Installed {install.GameVersion}, latest {main.Tag}" + (pre != null ? $", early download {pre.Tag}" : ""));
         }
@@ -94,7 +94,7 @@ public partial class PlayView : UserControl
     {
         if (_storage is not { } s) return;
         string removedWord = s.RemovedFiles == 1 ? "1 file" : $"{s.RemovedFiles} files";
-        Dot.Fill = share?.Brush ?? Avalonia.Media.Brush.Parse("#C89340");
+        Dot.Fill = share?.Brush ?? Avalonia.Media.Brush.Parse("#FFD479");
         LblStorage.Text = share != null ? SlimmerEngine.FormatBytes(share.Bytes) : s.ActiveBytes > 0 ? SlimmerEngine.FormatBytes(s.ActiveBytes) : "All clear";
         LblStorageDetail.Text = share != null ? share.Label
             : s.ActiveBytes == 0 ? $"{removedWord} removed"

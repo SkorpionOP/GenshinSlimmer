@@ -35,20 +35,20 @@
               <TextBlock Text="5★ Pity" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"/>
               <TextBlock Grid.Column="1" Text="{Binding FivePityText}" FontSize="20" FontWeight="Bold" Foreground="{Binding FivePityBrush}"/>
             </Grid>
-            <ProgressBar Value="{Binding FiveProgress}" Maximum="100" Height="6" CornerRadius="3" Foreground="#C89340" Background="#35806070"/>
+            <ProgressBar Value="{Binding FiveProgress}" Maximum="100" Height="6" CornerRadius="3" Foreground="#FFD479" Background="#2EFFFFFF"/>
           </StackPanel>
 
           <!-- 4★ Pity bar -->
           <StackPanel Spacing="4">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="4★ Pity" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource InkMuted}" VerticalAlignment="Center"/>
-              <TextBlock Grid.Column="1" Text="{Binding FourPityText}" FontSize="18" FontWeight="Bold" Foreground="#7E4FA8"/>
+              <TextBlock Grid.Column="1" Text="{Binding FourPityText}" FontSize="18" FontWeight="Bold" Foreground="#D4A6FF"/>
             </Grid>
-            <ProgressBar Value="{Binding FourProgress}" Maximum="100" Height="5" CornerRadius="3" Foreground="#8C5CB8" Background="#35806070"/>
+            <ProgressBar Value="{Binding FourProgress}" Maximum="100" Height="5" CornerRadius="3" Foreground="#C084FC" Background="#2EFFFFFF"/>
           </StackPanel>
 
           <!-- Mini footer stats -->
-          <Border BorderBrush="#30604550" BorderThickness="0,1,0,0" Padding="0,7,0,0">
+          <Border BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0" Padding="0,8,0,0">
             <Grid ColumnDefinitions="*,*,*">
               <StackPanel HorizontalAlignment="Left">
                 <TextBlock Text="5★ pulled" FontSize="10.5" Foreground="{StaticResource InkSoft}"/>
@@ -70,7 +70,7 @@
   </UserControl.Resources>
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="26,20,24,24" Spacing="14">
+    <StackPanel Margin="38,16,34,28" Spacing="18">
 
       <!-- Header -->
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
@@ -105,34 +105,34 @@
       </app:Glass>
 
       <!-- Status / progress banner -->
-      <Border x:Name="StatusBanner" CornerRadius="14" Background="#E6FDF3E1" BorderBrush="#E8CFA2" BorderThickness="1" Padding="16,11" IsVisible="False">
+      <Border x:Name="StatusBanner" CornerRadius="16" Background="#33FFD479" BorderBrush="#66FFD479" BorderThickness="1" Padding="18,12" IsVisible="False">
         <StackPanel Orientation="Horizontal" Spacing="10">
-          <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Fill="#C89340"/>
+          <Ellipse x:Name="StatusDot" Width="8" Height="8" VerticalAlignment="Center" Fill="#FFD479"/>
           <TextBlock x:Name="LblStatus" FontSize="13" Foreground="{StaticResource Ink}" TextWrapping="Wrap" VerticalAlignment="Center"/>
         </StackPanel>
       </Border>
 
       <!-- Friendly first-time guide when empty -->
-      <app:Glass x:Name="EmptyState" Radius="20" Padding="16,14" IsVisible="False">
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-          <Border Background="#99FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="14" Padding="14,12">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
-              <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource RoseWash}" VerticalAlignment="Top">
-                <TextBlock Text="1" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Crimson}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      <app:Glass x:Name="EmptyState" Radius="24" Padding="20,16" IsVisible="False">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <Border Background="#22FFFFFF" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="16" Padding="16,14">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Width="28" Height="28" CornerRadius="14" Background="#48FF5A7A" VerticalAlignment="Top">
+                <TextBlock Text="1" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Open Wish History in-game" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                <TextBlock Text="Open Wish History in-game" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
                 <TextBlock Classes="note" FontSize="12" Text="Visit the History tab on any banner inside Genshin Impact to refresh your local cache."/>
               </StackPanel>
             </Grid>
           </Border>
-          <Border Grid.Column="1" Background="#99FFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1" CornerRadius="14" Padding="14,12">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
-              <Border Width="26" Height="26" CornerRadius="13" Background="{StaticResource RoseWash}" VerticalAlignment="Top">
-                <TextBlock Text="2" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource Crimson}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          <Border Grid.Column="1" Background="#22FFFFFF" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="16" Padding="16,14">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Width="28" Height="28" CornerRadius="14" Background="#48FF5A7A" VerticalAlignment="Top">
+                <TextBlock Text="2" FontSize="13" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <StackPanel Grid.Column="1" Spacing="2">
-                <TextBlock Text="Click Sync wishes" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
+                <TextBlock Text="Click Sync wishes" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
                 <TextBlock Classes="note" FontSize="12" Text="We read the cache automatically (no PowerShell!) and save your pulls safely on this device."/>
               </StackPanel>
             </Grid>
@@ -155,7 +155,7 @@
           <Grid RowDefinitions="Auto,*">
             <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
               <TextBlock Text="Pulls over time" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}"/>
-              <Ellipse Width="7" Height="7" Fill="#C89340" VerticalAlignment="Center" Margin="4,1,0,0"/>
+              <Ellipse Width="7" Height="7" Fill="#FFD479" VerticalAlignment="Center" Margin="4,1,0,0"/>
               <TextBlock Text="5★" FontSize="11" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center"/>
             </StackPanel>
             <app:PullChart x:Name="MonthlyChart" Grid.Row="1"/>
@@ -178,7 +178,7 @@
           </Grid>
 
           <!-- Selected banner detailed stats strip -->
-          <Border Background="#77FFFFFF" BorderBrush="#99FFFFFF" BorderThickness="1" CornerRadius="14" Padding="18,12">
+          <Border Background="#22FFFFFF" BorderBrush="#48FFFFFF" BorderThickness="1" CornerRadius="16" Padding="20,14">
             <Grid ColumnDefinitions="*,*,*,*">
               <StackPanel Spacing="2">
                 <TextBlock Text="5★ RATE" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
@@ -190,7 +190,7 @@
               </StackPanel>
               <StackPanel Grid.Column="2" Spacing="2">
                 <TextBlock Text="4★ RATE" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>
-                <TextBlock x:Name="LblFourRate" FontSize="20" FontWeight="Bold" Foreground="#7E4FA8"/>
+                <TextBlock x:Name="LblFourRate" FontSize="20" FontWeight="Bold" Foreground="#D4A6FF"/>
               </StackPanel>
               <StackPanel Grid.Column="3" Spacing="2">
                 <TextBlock Text="4★ CHAR / WEAPON" FontSize="10.5" FontWeight="SemiBold" LetterSpacing="1" Foreground="{StaticResource InkSoft}"/>

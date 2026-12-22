@@ -10,7 +10,7 @@ public partial class HotfixView : UserControl
 {
     private GameInstallStatus _install = new() { IsValid = false };
 
-    private const string Good = "#2C7A5B";
+    private const string Good = "#7CE8B8";
 
     public HotfixView() => InitializeComponent();
 
@@ -41,7 +41,7 @@ public partial class HotfixView : UserControl
 
     private async Task<LiveRevisionResult> QueryAsync()
     {
-        ShowResult("Asking the game server...", "#6F5A61");
+        ShowResult("Asking the game server...", "#E6DFF0");
         string? seed = string.IsNullOrWhiteSpace(TxtSeed.Text) ? null : TxtSeed.Text.Trim();
         string path = _install.GamePath;
         var live = await Task.Run(() => DispatchRevisionService.FetchLiveRevisionsAsync(path, seed));
@@ -49,13 +49,13 @@ public partial class HotfixView : UserControl
         {
             LblServer.Text = live.ResRevision;
             bool same = _install.LocalResRevision == live.ResRevision && _install.LocalResRevisionEternal == live.ResRevision;
-            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? Good : "#A66A14");
+            ShowResult(same ? "Up to date. Nothing to sync." : "A hotfix is out. Sync before you play.", same ? Good : "#FFD479");
             App.Logger.Info($"Server revision {live.ResRevision} ({live.Source}).");
         }
         else
         {
             LblServer.Text = "Unavailable";
-            ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#8C5D16");
+            ShowResult("The server can't be asked about this game version yet, and no newer hotfix was found on this computer. You can play. If a large download starts at the login door, stop it, close the game, then use Check and sync.", "#FFD479");
             App.Logger.Info("Hotfix check: the server doesn't answer for this game version yet.");
         }
         return live;
@@ -67,7 +67,7 @@ public partial class HotfixView : UserControl
         try { await QueryAsync(); }
         catch (Exception ex)
         {
-            ShowResult($"Couldn't check: {ex.Message}", "#B8253E");
+            ShowResult($"Couldn't check: {ex.Message}", "#FF7590");
             App.Logger.Info($"Revision check error: {ex}");
         }
         finally { SetBusy(false); }

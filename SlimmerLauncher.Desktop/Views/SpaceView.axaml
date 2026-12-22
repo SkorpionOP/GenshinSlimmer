@@ -2,16 +2,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:SlimmerLauncher"
              x:Class="SlimmerLauncher.Views.SpaceView">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="28,22,26,20" RowSpacing="16">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="38,16,34,24" RowSpacing="20">
 
-    <!-- Header with clear Traveler choice right at the top -->
-    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-      <StackPanel Spacing="4">
+    <!-- Spacious header with Traveler pill switcher -->
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="24">
+      <StackPanel Spacing="5">
         <TextBlock Text="Free up space" Classes="title" FontSize="36"/>
-        <TextBlock Classes="note" Text="Tick the stories you've already finished. Removed cutscenes stay gone on future updates."/>
+        <TextBlock Classes="note" Text="Tick the stories you've finished. Removed cutscenes stay gone on future updates."/>
       </StackPanel>
-      <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" HorizontalAlignment="Right">
-        <TextBlock Text="Which Traveler do you play?" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
+      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
+        <TextBlock Text="Which Traveler do you play?" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Right"/>
         <ListBox x:Name="Traveler" Classes="choice" HorizontalAlignment="Right">
           <ListBoxItem Content="Both"/>
           <ListBoxItem Content="Aether"/>
@@ -21,7 +21,7 @@
       </StackPanel>
     </Grid>
 
-    <!-- Clean 2-column region grid with visible descriptions & warnings -->
+    <!-- Airy 2-column Liquid Glass region grid -->
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
       <ItemsControl x:Name="List" Margin="0,2,8,4">
         <ItemsControl.ItemsPanel>
@@ -29,26 +29,26 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:SpaceRow">
-            <ToggleButton Classes="nation" Margin="0,0,12,12" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" Click="Row_Click" AutomationProperties.Name="{Binding Name}">
-              <Border Classes="card" CornerRadius="16" ClipToBounds="True">
-                <Border Background="{Binding Wash}" Padding="14,12">
-                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+            <ToggleButton Classes="nation" Margin="0,0,14,14" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" Click="Row_Click" AutomationProperties.Name="{Binding Name}">
+              <Border Classes="card" CornerRadius="22" ClipToBounds="True">
+                <Border Background="{Binding Wash}" Padding="18,16">
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
                     <!-- Unmistakable circular checkbox -->
-                    <Border Classes="checkbox" Width="22" Height="22" CornerRadius="11" VerticalAlignment="Center">
+                    <Border Classes="checkbox" Width="24" Height="24" CornerRadius="12" VerticalAlignment="Center">
                       <Path Classes="tickmark" Data="M2,6.5 L5.5,10 L12,2.5" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round" Width="11" Height="9" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <!-- Tinted elemental emblem -->
-                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="12" Background="#FFFFFF" BorderBrush="#EFE3DC" BorderThickness="1" VerticalAlignment="Center">
-                      <Path Data="{Binding Glyph}" Fill="{Binding Brush}" Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <!-- Frosted elemental emblem -->
+                    <Border Grid.Column="1" Width="42" Height="42" CornerRadius="14" Background="#28FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                      <Path Data="{Binding Glyph}" Fill="{Binding Brush}" Stretch="Uniform" Width="21" Height="21" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <!-- Name + visible description/warning -->
-                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{Binding DetailBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                    <StackPanel Grid.Column="2" Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Detail}" FontSize="12.5" Foreground="{Binding DetailBrush}" TextWrapping="Wrap" LineHeight="17"/>
                     </StackPanel>
                     <!-- Size / Status + mini bar -->
-                    <StackPanel Grid.Column="3" Width="82" Spacing="5" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Status}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
+                    <StackPanel Grid.Column="3" Width="88" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Status}" FontSize="14" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Right"/>
                       <app:ShareBar Shares="{Binding Bar}" Height="5"/>
                     </StackPanel>
                   </Grid>
@@ -60,27 +60,25 @@
       </ItemsControl>
     </ScrollViewer>
 
-    <!-- Friendly bottom floating action bar -->
-    <app:Glass Grid.Row="2" Radius="20" Padding="20,14" Tint="#B8FFFFFF">
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
-        <!-- Mini summary -->
+    <!-- Floating Liquid Glass bottom action capsule -->
+    <app:Glass Grid.Row="2" Radius="28" Padding="24,15" Tint="#30FFFFFF">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
         <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <Panel Width="44" Height="44">
             <app:Ring x:Name="Freed" Thickness="6"/>
           </Panel>
           <StackPanel VerticalAlignment="Center" Spacing="1">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="7">
               <TextBlock Text="You'll free" Classes="note" FontSize="13" VerticalAlignment="Center"/>
-              <TextBlock x:Name="LblFreed" FontFamily="{StaticResource Display}" FontSize="22" Foreground="{StaticResource Crimson}" VerticalAlignment="Center"/>
+              <TextBlock x:Name="LblFreed" FontSize="22" FontWeight="Bold" Foreground="#FFD479" VerticalAlignment="Center"/>
             </StackPanel>
             <TextBlock x:Name="LblSummary" Classes="note" FontSize="12.5"/>
           </StackPanel>
         </StackPanel>
 
-        <!-- Actions -->
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-          <Button x:Name="BtnRecommended" Content="Recommended" CornerRadius="12" Click="BtnRecommended_Click"/>
-          <Button x:Name="BtnMore" Content="More" CornerRadius="12">
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Button x:Name="BtnRecommended" Content="Recommended" CornerRadius="99" Click="BtnRecommended_Click"/>
+          <Button x:Name="BtnMore" Content="More" CornerRadius="99">
             <Button.Flyout>
               <MenuFlyout Placement="TopEdgeAlignedRight">
                 <MenuItem Header="Clear selection" Click="MenuClear_Click"/>
@@ -93,7 +91,7 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button x:Name="BtnRemove" Content="Remove" Classes="main" CornerRadius="14" FontSize="15" Padding="22,11" MinWidth="168" Click="BtnRemove_Click"/>
+          <Button x:Name="BtnRemove" Content="Remove" Classes="main" CornerRadius="99" FontSize="15" Padding="26,12" MinWidth="172" Click="BtnRemove_Click"/>
         </StackPanel>
       </Grid>
     </app:Glass>

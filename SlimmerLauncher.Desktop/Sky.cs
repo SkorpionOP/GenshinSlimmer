@@ -8,19 +8,33 @@ using Avalonia.VisualTree;
 namespace SlimmerLauncher;
 
 /// <summary>
-/// Full-bleed painterly backdrop (using our bundled Nano Banana artwork when available,
-/// with a warm gradient fallback). Keeps a tiny pre-blurred copy that <see cref="Glass"/>
-/// stretches back up for silky, low-cost Liquid Glass refraction.
+/// Full-bleed vibrant twilight landscape artwork with a pre-blurred refraction copy
+/// used by <see cref="Glass"/> for authentic iOS 26 Liquid Glass optics.
 /// </summary>
 public sealed class Sky : Control
 {
-    private const double Shrink = 18;
+    private const double Shrink = 20;
     private static Bitmap? _artwork;
     private static bool _artworkLoaded;
+    private static bool _lightMode;
     private RenderTargetBitmap? _blurred;
+
+    public static bool IsLightMode
+    {
+        get => _lightMode;
+        set => _lightMode = value;
+    }
 
     public event Action? Changed;
     public RenderTargetBitmap? Blurred => _blurred;
+
+    public void RefreshTheme()
+    {
+        var size = Bounds.Size;
+        if (size.Width >= 1 && size.Height >= 1) RebuildBlur(size);
+        InvalidateVisual();
+        Changed?.Invoke();
+    }
 
     private static Bitmap? GetArtwork()
     {
@@ -36,6 +50,12 @@ public sealed class Sky : Control
         base.OnSizeChanged(e);
         var size = e.NewSize;
         if (size.Width < 1 || size.Height < 1) return;
+        RebuildBlur(size);
+        Changed?.Invoke();
+    }
+
+    private void RebuildBlur(Size size)
+    {
         var old = _blurred;
         var pixels = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width / Shrink)), Math.Max(1, (int)Math.Ceiling(size.Height / Shrink)));
         _blurred = new RenderTargetBitmap(pixels);
@@ -43,7 +63,6 @@ public sealed class Sky : Control
         using (c.PushTransform(Matrix.CreateScale(pixels.Width / size.Width, pixels.Height / size.Height)))
             Paint(c, size, false);
         old?.Dispose();
-        Changed?.Invoke();
     }
 
     public override void Render(DrawingContext context) => Paint(context, Bounds.Size, true);
@@ -53,7 +72,6 @@ public sealed class Sky : Control
         var all = new Rect(s);
         if (GetArtwork() is { } art)
         {
-            // Cover-fit preserving aspect ratio so the artwork fills every window shape cleanly.
             double imgW = art.PixelSize.Width, imgH = art.PixelSize.Height;
             double scale = Math.Max(s.Width / imgW, s.Height / imgH);
             double drawW = imgW * scale, drawH = imgH * scale;
@@ -61,31 +79,16 @@ public sealed class Sky : Control
             using (c.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = details ? BitmapInterpolationMode.HighQuality : BitmapInterpolationMode.MediumQuality }))
                 c.DrawImage(art, new Rect(0, 0, imgW, imgH), dest);
 
-            // Delicate bright veil keeps dark ink effortlessly readable across the whole screen.
-            c.FillRectangle(new SolidColorBrush(Color.Parse("#2BFCF7F3")), all);
+            // Subtle veil adjusts cleanly for Dark vs Light Liquid Glass mode.
+            c.FillRectangle(new SolidColorBrush(Color.Parse(_lightMode ? "#7CF8EFF5" : "#24120B20")), all);
             return;
         }
 
-        // Fallback painterly gradient if backdrop.png isn't bundled yet.
-        c.FillRectangle(Vertical(("#FCF8F4", 0), ("#F8EDE8", 0.52), ("#F1DCDB", 0.85), ("#E7C8CD", 1)), all);
-        Glow(c, s, 0.78, 0.36, 0.44, 0.48, "#F2B6B0", 0.42);
-        Glow(c, s, 0.22, 0.14, 0.38, 0.38, "#F7DFBE", 0.34);
-        Glow(c, s, 0.52, 0.90, 0.48, 0.30, "#DE9FAD", 0.30);
-        if (details)
-        {
-            var random = new Random(42);
-            for (int i = 0; i < 42; i++)
-            {
-                double x = random.NextDouble() * s.Width, y = random.NextDouble() * s.Height * 0.76;
-                double size = 0.8 + Math.Pow(random.NextDouble(), 4) * 2.2;
-                double alpha = 0.18 + random.NextDouble() * 0.32;
-                var colour = i % 3 == 0 ? Color.Parse("#C89340") : Color.Parse("#CE6D7E");
-                c.DrawEllipse(new SolidColorBrush(colour, alpha), null, new Point(x, y), size, size);
-            }
-        }
-        Ridge(c, s, 0.88, 0.11, 5, "#E9D1CE", "#E2C5C4");
-        Ridge(c, s, 0.935, 0.08, 12, "#E1C2C1", "#D8B3B6");
-        Ridge(c, s, 0.975, 0.06, 31, "#D5AEB2", "#CB9EA4");
+        // Rich twilight gradient fallback.
+        c.FillRectangle(Vertical(("#141232", 0), ("#3A1D56", 0.38), ("#8C2F5C", 0.68), ("#E06D58", 0.88), ("#F5B16D", 1)), all);
+        Glow(c, s, 0.25, 0.20, 0.45, 0.42, "#5D3FD3", 0.45);
+        Glow(c, s, 0.78, 0.56, 0.46, 0.42, "#E84A72", 0.48);
+        Glow(c, s, 0.50, 0.90, 0.52, 0.28, "#FFAF5C", 0.44);
     }
 
     private static void Glow(DrawingContext c, Size s, double x, double y, double rx, double ry, string colour, double strength)
@@ -105,26 +108,6 @@ public sealed class Sky : Control
         c.DrawEllipse(brush, null, new Point(x * s.Width, y * s.Height), rx * s.Width, ry * s.Height);
     }
 
-    private static void Ridge(DrawingContext c, Size s, double level, double height, int seed, string top, string foot)
-    {
-        var random = new Random(seed);
-        const int steps = 256;
-        var h = new double[steps + 1];
-        for (int i = 0; i <= steps; i += 32) h[i] = random.NextDouble();
-        for (int step = 32; step > 1; step /= 2)
-            for (int i = step / 2; i < steps; i += step)
-                h[i] = (h[i - step / 2] + h[i + step / 2]) / 2 + (random.NextDouble() - 0.5) * step / 68.0;
-        var g = new StreamGeometry();
-        using (var path = g.Open())
-        {
-            path.BeginFigure(new Point(0, s.Height), true);
-            for (int i = 0; i <= steps; i++) path.LineTo(new Point(s.Width * i / steps, s.Height * (level - height * (h[i] - 0.5))));
-            path.LineTo(new Point(s.Width, s.Height));
-            path.EndFigure(true);
-        }
-        c.DrawGeometry(Vertical((top, 0), (foot, 1)), null, g);
-    }
-
     private static LinearGradientBrush Vertical(params (string Colour, double At)[] stops)
     {
         var b = new LinearGradientBrush { StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative), EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative) };
@@ -134,41 +117,42 @@ public sealed class Sky : Control
 }
 
 /// <summary>
-/// Liquid Glass panel: refracts the blurred backdrop beneath it, layers a silky white frost tint,
-/// diagonal glossy reflection, subtle elevation shadow, and a bright specular rim highlight.
+/// Authentic iOS 26 Liquid Glass surface: true blurred backdrop refraction, crystal-clear
+/// translucent tint, convex top specular sheen, subtle inner glass hairline, and prismatic rim.
 /// </summary>
 public sealed class Glass : Decorator
 {
-    public static readonly StyledProperty<double> RadiusProperty = AvaloniaProperty.Register<Glass, double>(nameof(Radius), 22);
-    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), Color.Parse("#9EFFFFFF"));
+    public static readonly StyledProperty<double> RadiusProperty = AvaloniaProperty.Register<Glass, double>(nameof(Radius), 26);
+    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), Color.Parse("#2BFFFFFF"));
 
-    private static readonly IBrush Sheen = new LinearGradientBrush
+    private static readonly IBrush ConvexSheen = new LinearGradientBrush
     {
-        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-        EndPoint = new RelativePoint(0.65, 1, RelativeUnit.Relative),
+        StartPoint = new RelativePoint(0.2, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
         GradientStops =
         {
-            new GradientStop(Color.Parse("#78FFFFFF"), 0),
-            new GradientStop(Color.Parse("#22FFFFFF"), 0.38),
-            new GradientStop(Color.Parse("#00FFFFFF"), 0.65),
-            new GradientStop(Color.Parse("#1FFFFFFF"), 1)
+            new GradientStop(Color.Parse("#45FFFFFF"), 0),
+            new GradientStop(Color.Parse("#14FFFFFF"), 0.30),
+            new GradientStop(Color.Parse("#00FFFFFF"), 0.58),
+            new GradientStop(Color.Parse("#120A0514"), 1)
         }
     };
 
-    private static readonly IPen SpecularRim = new Pen(new LinearGradientBrush
+    private static readonly IPen OuterRim = new Pen(new LinearGradientBrush
     {
         StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
         EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
         GradientStops =
         {
-            new GradientStop(Color.Parse("#F5FFFFFF"), 0),
-            new GradientStop(Color.Parse("#88FFFFFF"), 0.35),
-            new GradientStop(Color.Parse("#55E8D6DC"), 0.72),
-            new GradientStop(Color.Parse("#CCFFFFFF"), 1)
+            new GradientStop(Color.Parse("#D8FFFFFF"), 0),
+            new GradientStop(Color.Parse("#55FFFFFF"), 0.32),
+            new GradientStop(Color.Parse("#35FFB8CC"), 0.65),
+            new GradientStop(Color.Parse("#9EFFFFFF"), 1)
         }
-    }, 1.25);
+    }, 1.35);
 
-    private static readonly IPen SoftShadow = new Pen(new SolidColorBrush(Color.Parse("#143B222A")), 2);
+    private static readonly IPen InnerHairline = new Pen(new SolidColorBrush(Color.Parse("#22FFFFFF")), 0.8);
+    private static readonly IPen AmbientShadow = new Pen(new SolidColorBrush(Color.Parse("#260C0518")), 2.5);
 
     private Sky? _sky;
     private Point _origin;
@@ -205,20 +189,26 @@ public sealed class Glass : Decorator
     {
         var area = new Rect(Bounds.Size);
         if (area.Width <= 0 || area.Height <= 0) return;
-        var inner = area.Deflate(0.6);
-        var shadowRect = new Rect(inner.X, inner.Y + 2, inner.Width, inner.Height);
-        context.DrawRectangle(null, SoftShadow, shadowRect, Radius, Radius);
 
-        var clip = new RoundedRect(inner, Radius);
+        var outer = area.Deflate(0.7);
+        var shadowRect = new Rect(outer.X, outer.Y + 3, outer.Width, outer.Height);
+        context.DrawRectangle(null, AmbientShadow, shadowRect, Radius, Radius);
+
+        var clip = new RoundedRect(outer, Radius);
         using (context.PushClip(clip))
         {
             if (_sky?.Blurred is { } blurred)
                 using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                     context.DrawImage(blurred, new Rect(blurred.Size), new Rect(_sky.Bounds.Size).Translate(-_origin));
 
-            context.FillRectangle(new SolidColorBrush(Tint), inner);
-            context.FillRectangle(Sheen, inner);
+            var effectiveTint = Sky.IsLightMode && Tint == Color.Parse("#2BFFFFFF")
+                ? Color.Parse("#6EFFFFFF")
+                : Tint;
+            context.FillRectangle(new SolidColorBrush(effectiveTint), outer);
+            context.FillRectangle(ConvexSheen, outer);
         }
-        context.DrawRectangle(null, SpecularRim, inner, Radius, Radius);
+
+        context.DrawRectangle(null, OuterRim, outer, Radius, Radius);
+        context.DrawRectangle(null, InnerHairline, outer.Deflate(1.5), Math.Max(0, Radius - 1.5), Math.Max(0, Radius - 1.5));
     }
 }

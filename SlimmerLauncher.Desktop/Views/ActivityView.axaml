@@ -3,19 +3,19 @@
              xmlns:views="using:SlimmerLauncher.Views"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="SlimmerLauncher.Views.ActivityView">
-  <Grid RowDefinitions="Auto,*,Auto" Margin="28,22,26,20" RowSpacing="14">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="38,18,34,24" RowSpacing="18">
     <Grid ColumnDefinitions="*,Auto">
-      <StackPanel Spacing="3">
+      <StackPanel Spacing="4">
         <TextBlock Text="Activity" Classes="title" FontSize="36"/>
         <TextBlock Classes="note" Text="Everything SlimmerLauncher has done during this session."/>
       </StackPanel>
-      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-        <Button x:Name="BtnShortcut" Content="Add desktop shortcut" CornerRadius="12" Click="BtnShortcut_Click"/>
-        <Button Content="Open log folder" CornerRadius="12" Click="BtnLogs_Click"/>
-        <Button Content="Clear" CornerRadius="12" Click="BtnClear_Click"/>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+        <Button x:Name="BtnShortcut" Content="Add desktop shortcut" CornerRadius="99" Click="BtnShortcut_Click"/>
+        <Button Content="Open log folder" CornerRadius="99" Click="BtnLogs_Click"/>
+        <Button Content="Clear" CornerRadius="99" Click="BtnClear_Click"/>
       </StackPanel>
     </Grid>
-    <app:Glass Grid.Row="1" Radius="22" Padding="24,18" Tint="#B0FFFFFF">
+    <app:Glass Grid.Row="1" Radius="28" Padding="28,22">
       <ScrollViewer x:Name="LogScroll">
         <ItemsControl x:Name="LogList">
           <ItemsControl.ItemTemplate>
@@ -23,10 +23,10 @@
               <Grid ColumnDefinitions="82,24,*">
                 <TextBlock Text="{Binding Converter={x:Static views:ActivityView.TimeOf}}" FontFamily="Consolas, monospace" FontSize="12.5" Foreground="{StaticResource InkSoft}" VerticalAlignment="Top" Margin="0,9,0,6"/>
                 <Panel Grid.Column="1">
-                  <Rectangle Width="1.5" Fill="#EADCD4"/>
-                  <Ellipse Width="8" Height="8" Fill="#B8253E" VerticalAlignment="Top" Margin="0,13,0,0"/>
+                  <Rectangle Width="1.5" Fill="#44FFFFFF"/>
+                  <Ellipse Width="8" Height="8" Fill="#FF5A7A" VerticalAlignment="Top" Margin="0,13,0,0"/>
                 </Panel>
-                <SelectableTextBlock Grid.Column="2" Text="{Binding Converter={x:Static views:ActivityView.TextOf}}" Foreground="{StaticResource Ink}" TextWrapping="Wrap" LineHeight="20" Margin="8,7"/>
+                <SelectableTextBlock Grid.Column="2" Text="{Binding Converter={x:Static views:ActivityView.TextOf}}" Foreground="#FFFFFF" TextWrapping="Wrap" LineHeight="20" Margin="8,7"/>
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

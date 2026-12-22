@@ -2,7 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using SlimmerLauncher.Models;
 using SlimmerLauncher.Services;
@@ -124,4 +126,22 @@ public partial class MainWindow : Window
     private async void BtnBrowse_Click(object? sender, RoutedEventArgs e) => await ChooseFolderAsync();
     private void BtnRefresh_Click(object? sender, RoutedEventArgs e) => RefreshAll();
     private void BtnOpenFolder_Click(object? sender, RoutedEventArgs e) => GameGuard.Open(GamePath);
+
+    private void BtnTheme_Click(object? sender, RoutedEventArgs e)
+    {
+        bool light = !Sky.IsLightMode;
+        Sky.IsLightMode = light;
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = light ? ThemeVariant.Light : ThemeVariant.Dark;
+            app.Resources["Ink"] = new SolidColorBrush(Color.Parse(light ? "#23172B" : "#FFFFFF"));
+            app.Resources["InkMuted"] = new SolidColorBrush(Color.Parse(light ? "#4E3E59" : "#E6DFF0"));
+            app.Resources["InkSoft"] = new SolidColorBrush(Color.Parse(light ? "#6D5B78" : "#C9BEDA"));
+            app.Resources["Gold"] = new SolidColorBrush(Color.Parse(light ? "#B07A1C" : "#FFD479"));
+        }
+        ThemeIcon.Data = Geometry.Parse(light
+            ? "M12,7 A5,5 0 1 0 12,17 A5,5 0 1 0 12,7 Z M11,1 H13 V4 H11 Z M11,20 H13 V23 H11 Z M1,11 H4 V13 H1 Z M20,11 H23 V13 H20 Z"
+            : "M12,3 A9,9 0 1 0 21,12 A7,7 0 0 1 12,3 Z");
+        Backdrop.RefreshTheme();
+    }
 }
