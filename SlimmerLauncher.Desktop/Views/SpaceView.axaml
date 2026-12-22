@@ -8,7 +8,7 @@
     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
       <StackPanel Spacing="4">
         <TextBlock Text="Free up space" Classes="title" FontSize="36"/>
-        <TextBlock Classes="note" Text="Tick regions or expand any card to pick individual quests. Removed cutscenes stay gone on future updates."/>
+        <TextBlock Classes="note" Text="Tick the stories you've already finished. Removed cutscenes stay gone on future updates."/>
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center" HorizontalAlignment="Right">
         <TextBlock Text="Which Traveler do you play?" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
@@ -21,94 +21,40 @@
       </StackPanel>
     </Grid>
 
-    <!-- Readable region cards with expandable per-quest pickers -->
+    <!-- Clean 2-column region grid with visible descriptions & warnings -->
     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-      <ItemsControl x:Name="List" Margin="0,2,10,4">
+      <ItemsControl x:Name="List" Margin="0,2,8,4">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="app:SpaceRow">
-            <StackPanel Margin="0,0,0,10" Spacing="0">
-              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <ToggleButton Classes="nation" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" Click="Row_Click" AutomationProperties.Name="{Binding Name}">
-                  <Border Classes="card" CornerRadius="16" ClipToBounds="True">
-                    <Border Background="{Binding Wash}" Padding="14,12">
-                      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-                        <!-- Unmistakable circular checkbox -->
-                        <Border Classes="checkbox" Width="22" Height="22" CornerRadius="11" VerticalAlignment="Center">
-                          <Path Classes="tickmark" Data="M2,6.5 L5.5,10 L12,2.5" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round" Width="11" Height="9" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <!-- Tinted elemental emblem -->
-                        <Border Grid.Column="1" Width="38" Height="38" CornerRadius="12" Background="#FFFFFF" BorderBrush="#EFE3DC" BorderThickness="1" VerticalAlignment="Center">
-                          <Path Data="{Binding Glyph}" Fill="{Binding Brush}" Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <!-- Name + visible description/warning -->
-                        <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
-                          <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{Binding DetailBrush}" TextWrapping="Wrap" LineHeight="16"/>
-                        </StackPanel>
-                        <!-- Size / Status + mini bar -->
-                        <StackPanel Grid.Column="3" Width="92" Spacing="5" VerticalAlignment="Center">
-                          <TextBlock Text="{Binding Status}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
-                          <app:ShareBar Shares="{Binding Bar}" Height="5"/>
-                        </StackPanel>
-                      </Grid>
+            <ToggleButton Classes="nation" Margin="0,0,12,12" IsChecked="{Binding IsSelected}" IsEnabled="{Binding CanRemove}" Click="Row_Click" AutomationProperties.Name="{Binding Name}">
+              <Border Classes="card" CornerRadius="16" ClipToBounds="True">
+                <Border Background="{Binding Wash}" Padding="14,12">
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+                    <!-- Unmistakable circular checkbox -->
+                    <Border Classes="checkbox" Width="22" Height="22" CornerRadius="11" VerticalAlignment="Center">
+                      <Path Classes="tickmark" Data="M2,6.5 L5.5,10 L12,2.5" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeLineCap="Round" StrokeJoin="Round" Width="11" Height="9" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                  </Border>
-                </ToggleButton>
-
-                <!-- Expand / collapse quest picker button -->
-                <ToggleButton Grid.Column="1"
-                              IsChecked="{Binding IsExpanded}"
-                              IsVisible="{Binding HasQuests}"
-                              MinWidth="96"
-                              CornerRadius="14"
-                              Padding="10,0"
-                              VerticalAlignment="Stretch"
-                              Background="#FFFFFF"
-                              BorderBrush="{StaticResource BorderSoft}"
-                              BorderThickness="1"
-                              Foreground="{StaticResource InkMuted}"
-                              Cursor="Hand"
-                              ToolTip.Tip="Pick individual quests inside this region">
-                  <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding QuestCountText}" FontSize="12" FontWeight="Medium"/>
-                    <TextBlock Text="{Binding ExpandIcon}" FontSize="12"/>
-                  </StackPanel>
-                </ToggleButton>
-              </Grid>
-
-              <!-- Expanded per-quest picker drawer -->
-              <Border IsVisible="{Binding IsExpanded}"
-                      Margin="22,6,0,2"
-                      Background="#FFFFFF"
-                      BorderBrush="{StaticResource BorderSoft}"
-                      BorderThickness="1"
-                      CornerRadius="14"
-                      Padding="12,8">
-                <ItemsControl ItemsSource="{Binding Quests}">
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="app:QuestGroup">
-                      <CheckBox IsChecked="{Binding IsSelected}"
-                                Click="Quest_Click"
-                                Tag="{Binding}"
-                                HorizontalAlignment="Stretch"
-                                Padding="8,5"
-                                Margin="0,1">
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" MinWidth="460">
-                          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Border CornerRadius="6" Background="{StaticResource Linen}" Padding="6,2">
-                              <TextBlock Text="{Binding Kind}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource InkMuted}"/>
-                            </Border>
-                            <TextBlock Text="{Binding Label}" FontSize="13" Foreground="{StaticResource Ink}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                          </StackPanel>
-                          <TextBlock Grid.Column="1" Text="{Binding FileCountText}" FontSize="12" Foreground="{StaticResource InkSoft}" VerticalAlignment="Center"/>
-                          <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" Width="74" TextAlignment="Right" VerticalAlignment="Center"/>
-                        </Grid>
-                      </CheckBox>
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    <!-- Tinted elemental emblem -->
+                    <Border Grid.Column="1" Width="38" Height="38" CornerRadius="12" Background="#FFFFFF" BorderBrush="#EFE3DC" BorderThickness="1" VerticalAlignment="Center">
+                      <Path Data="{Binding Glyph}" Fill="{Binding Brush}" Stretch="Uniform" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <!-- Name + visible description/warning -->
+                    <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{Binding DetailBrush}" TextWrapping="Wrap" LineHeight="16"/>
+                    </StackPanel>
+                    <!-- Size / Status + mini bar -->
+                    <StackPanel Grid.Column="3" Width="82" Spacing="5" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Status}" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource Ink}" HorizontalAlignment="Right"/>
+                      <app:ShareBar Shares="{Binding Bar}" Height="5"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
               </Border>
-            </StackPanel>
+            </ToggleButton>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>

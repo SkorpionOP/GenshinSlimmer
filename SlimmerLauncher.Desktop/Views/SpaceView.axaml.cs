@@ -35,7 +35,7 @@ public partial class SpaceView : UserControl
     }
 
     private List<string> SelectedFiles() =>
-        _rows.SelectMany(r => r.SelectedFiles()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        _rows.Where(r => r.IsSelected).SelectMany(r => r.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
     private void UpdateSummary()
     {
@@ -72,35 +72,17 @@ public partial class SpaceView : UserControl
         UpdateSummary();
     }
 
-    private void Row_Click(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control { DataContext: SpaceRow row }) row.SyncQuestsFromRow();
-        UpdateSummary();
-    }
-
-    private void Quest_Click(object? sender, RoutedEventArgs e)
-    {
-        foreach (var r in _rows) r.SyncRowFromQuests();
-        UpdateSummary();
-    }
+    private void Row_Click(object? sender, RoutedEventArgs e) => UpdateSummary();
 
     private void BtnRecommended_Click(object? sender, RoutedEventArgs e)
     {
-        foreach (var r in _rows.Where(r => !r.Definition.IsGenderOption))
-        {
-            r.IsSelected = r.Definition.SafePreset;
-            r.SyncQuestsFromRow();
-        }
+        foreach (var r in _rows.Where(r => !r.Definition.IsGenderOption)) r.IsSelected = r.Definition.SafePreset;
         UpdateSummary();
     }
 
     private void MenuClear_Click(object? sender, RoutedEventArgs e)
     {
-        foreach (var r in _rows)
-        {
-            r.IsSelected = false;
-            r.SyncQuestsFromRow();
-        }
+        foreach (var r in _rows) r.IsSelected = false;
         UpdateSummary();
     }
 
