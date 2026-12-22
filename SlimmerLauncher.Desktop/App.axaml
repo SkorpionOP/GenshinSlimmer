@@ -1,0 +1,137 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SlimmerLauncher.App"
+             Name="SlimmerLauncher"
+             RequestedThemeVariant="Dark">
+  <!-- An empty app menu replaces Avalonia's default "About Avalonia" entry in the macOS menu bar. -->
+  <NativeMenu.Menu>
+    <NativeMenu/>
+  </NativeMenu.Menu>
+
+  <!-- Palette from the logo: night sky, silver ring, ice crystal, crescent moon. -->
+  <Application.Resources>
+    <Color x:Key="NightColor">#111A35</Color>
+    <SolidColorBrush x:Key="Night" Color="#111A35"/>
+    <SolidColorBrush x:Key="Dusk" Color="#1A2547"/>
+    <SolidColorBrush x:Key="Ridge" Color="#2C3A66"/>
+    <SolidColorBrush x:Key="Silver" Color="#EAEFFA"/>
+    <SolidColorBrush x:Key="Haze" Color="#A9B6D6"/>
+    <SolidColorBrush x:Key="Crystal" Color="#86E1F4"/>
+    <SolidColorBrush x:Key="Moon" Color="#F3D78E"/>
+    <SolidColorBrush x:Key="Ember" Color="#FF9C8F"/>
+    <!-- Fluent control parts that would otherwise fall back to black or white -->
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#0C1530"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#0C1530"/>
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#0C1530"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#1A2547"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#2C3A66"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#2C3A66"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#2C3A66"/>
+    <SolidColorBrush x:Key="ExpanderContentBackground" Color="#1A2547"/>
+    <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#2C3A66"/>
+    <FontFamily x:Key="Display">avares://SlimmerLauncher/Fonts#Marcellus</FontFamily>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" Accent="#86E1F4" RegionColor="#111A35" ErrorText="#FF9C8F"/>
+      </FluentTheme.Palettes>
+    </FluentTheme>
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource Night}"/>
+      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+      <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontFamily" Value="{StaticResource Display}"/>
+      <Setter Property="FontSize" Value="30"/>
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="16"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="LineHeight" Value="19"/>
+      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource Dusk}"/>
+      <Setter Property="CornerRadius" Value="10"/>
+      <Setter Property="Padding" Value="22,18"/>
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="16,9"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="{StaticResource Ridge}"/>
+      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3A4A7D"/>
+      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+    </Style>
+    <Style Selector="Button:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#202C52"/>
+      <Setter Property="Foreground" Value="#7886AC"/>
+    </Style>
+    <Style Selector="Button.main">
+      <Setter Property="Background" Value="{StaticResource Crystal}"/>
+      <Setter Property="Foreground" Value="#0C1530"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style Selector="Button.main:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#B4EEFA"/>
+      <Setter Property="Foreground" Value="#0C1530"/>
+    </Style>
+    <Style Selector="Button.main:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#202C52"/>
+      <Setter Property="Foreground" Value="#7886AC"/>
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+    </Style>
+
+    <!-- Segmented choice -->
+    <Style Selector="ListBox.choice">
+      <Setter Property="Background" Value="{StaticResource Night}"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Padding" Value="3"/>
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2"/></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.choice ListBoxItem">
+      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="FontSize" Value="13"/>
+    </Style>
+    <Style Selector="ListBox.choice ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Ridge}"/>
+      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+    </Style>
+
+    <!-- Top navigation -->
+    <Style Selector="ListBox.nav">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4"/></ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Foreground" Value="{StaticResource Haze}"/>
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Ridge}"/>
+      <Setter Property="Foreground" Value="{StaticResource Silver}"/>
+    </Style>
+  </Application.Styles>
+</Application>

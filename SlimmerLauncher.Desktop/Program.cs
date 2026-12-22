@@ -1,9 +1,13 @@
+using System.Reflection;
 using Avalonia;
 
 namespace SlimmerLauncher;
 
-internal static class Program
+public static class Program
 {
+    public static string Version { get; } =
+        typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
     [STAThread]
     public static void Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
 

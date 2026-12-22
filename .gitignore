@@ -6,8 +6,8 @@ SlimmerLauncher/bin/
 SlimmerLauncher/obj/
 SlimmerLauncher/publish/
 releases/
-SlimmerLauncher.Mac/bin/
-SlimmerLauncher.Mac/obj/
-SlimmerLauncher.Mac/dist/
+SlimmerLauncher.Desktop/bin/
+SlimmerLauncher.Desktop/obj/
+SlimmerLauncher.Desktop/dist/
 SlimmerLauncher.Tests/bin/
 SlimmerLauncher.Tests/obj/

@@ -19,7 +19,7 @@
 ### Download & Version
 
 - **Recommended:** **SlimmerLauncher v1.1** *(Standalone C# WinUI 3 `.exe` powered by **GenshinSlimmer v15 Engine**)* — download `SlimmerLauncher-v1.1-win-x64.zip` from [GitHub Releases](https://github.com/dnullptr/GenshinSlimmer/releases), extract anywhere, and run `SlimmerLauncher.exe` (no PowerShell scripts or copying into the game folder required).
-- **macOS (with Yaagl):** see [SlimmerLauncher for macOS](#slimmerlauncher-for-macos).
+- **Beta for Windows and macOS:** see [SlimmerLauncher 1.2 beta](#slimmerlauncher-12-beta-windows-and-macos).
 - **Legacy CLI edition:** `GenshinSlimmer.ps1` (**v14**).
 
 ---
@@ -43,24 +43,24 @@
 
 ---
 
-### SlimmerLauncher for macOS
+### SlimmerLauncher 1.2 beta (Windows and macOS)
 
-Runs next to [Yaagl](https://github.com/yaagl/yet-another-anime-game-launcher) ("Yaagl OS"), which installs the regular Windows game files on a Mac. SlimmerLauncher finds that folder automatically and uses the same engine as the Windows version.
+One redesigned app for both systems, using the same engine as v1.1. It is a beta: a full game update has not been tested on macOS yet.
 
-**Install:** download the zip for your Mac (`arm64` = Apple Silicon, `x64` = Intel; macOS 14 or newer), unzip it and move `SlimmerLauncher.app` to Applications. The app is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and click **Open Anyway**, or run
+**Windows:** download `SlimmerLauncher-*-windows-x64.zip`, extract it and run `SlimmerLauncher.exe`.
+
+**macOS 14 or newer:** runs next to [Yaagl](https://github.com/yaagl/yet-another-anime-game-launcher) ("Yaagl OS"), which installs the regular Windows game files. Download the zip for your Mac (`arm64` = Apple Silicon, `x64` = Intel), extract it and move `SlimmerLauncher.app` to Applications. The app is not notarized by Apple, so the first launch is blocked: open **System Settings > Privacy & Security** and click **Open Anyway**, or run
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/SlimmerLauncher.app
 ```
 
 **Use:**
-1. Install the game in Yaagl, then stub what you don't need in **The Slimmer**.
-2. Start from **Play in Yaagl**. It re-registers your stubs and checks for a silent hotfix before opening Yaagl, so the login door doesn't re-download them.
-3. For game updates, quit Yaagl and update **in SlimmerLauncher**. Yaagl's own update and integrity check download the stubbed files again.
+1. **Free up space:** tick what you have already watched and remove it.
+2. **Play:** protects the removed files and checks for a silent hotfix first, so the login door doesn't download them again. On macOS it then opens Yaagl, which starts the game.
+3. **Update in SlimmerLauncher**, not in HoYoPlay or Yaagl. Their update and repair download the removed files again. On macOS, quit Yaagl first.
 
-Not available on macOS: NTFS LZX compression and the desktop shortcut button.
-
-**Build it yourself (on a Mac with the .NET 8 SDK):** `./SlimmerLauncher.Mac/build-app.sh arm64`
+**Build:** needs the .NET 8 SDK. Windows: `dotnet publish SlimmerLauncher.Desktop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true`. macOS: `./SlimmerLauncher.Desktop/build-app.sh arm64`.
 
 ---
 

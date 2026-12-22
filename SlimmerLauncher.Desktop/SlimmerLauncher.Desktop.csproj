@@ -1,26 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- macOS (Avalonia) front-end. The engine is NOT duplicated: Services/ and Models/ are linked from the
-       Windows project so new patch categories and updater fixes land in both launchers at once. -->
+  <!-- Shared Windows + macOS front-end (Avalonia). The engine is NOT duplicated: Services/ and Models/ are linked from
+       the WinUI project so new patch categories and updater fixes land in every launcher at once. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <RuntimeIdentifiers>osx-arm64;osx-x64</RuntimeIdentifiers>
     <RootNamespace>SlimmerLauncher</RootNamespace>
     <AssemblyName>SlimmerLauncher</AssemblyName>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>true</InvariantGlobalization>
-    <Version>1.1.0</Version>
-    <Product>SlimmerLauncher for macOS (GenshinSlimmer v15 Engine)</Product>
+    <Version>1.2.0-beta.1</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>SlimmerLauncher (GenshinSlimmer v15 Engine)</Product>
     <Authors>dnullptr</Authors>
+    <ApplicationIcon>..\SlimmerLauncher\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Same as the WinUI build: games under Program Files need administrator rights. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+    <ApplicationManifest>..\SlimmerLauncher\app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\SlimmerLauncher\Services\*.cs" LinkBase="Services" />
     <Compile Include="..\SlimmerLauncher\Models\*.cs" LinkBase="Models" />
     <AvaloniaResource Include="..\SlimmerLauncher\Assets\logo.png" Link="Assets\logo.png" />
-    <AvaloniaResource Include="..\SlimmerLauncher\Assets\logo_circle.png" Link="Assets\logo_circle.png" />
+    <AvaloniaResource Include="..\SlimmerLauncher\Assets\app.ico" Link="Assets\app.ico" />
+    <AvaloniaResource Include="Fonts\*.ttf" />
   </ItemGroup>
 
   <ItemGroup>

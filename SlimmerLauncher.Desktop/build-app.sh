@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 arch="${1:-arm64}"
-version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' SlimmerLauncher.Mac.csproj)"
+version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' SlimmerLauncher.Desktop.csproj)"
 out="dist/$arch"
 app="$out/SlimmerLauncher.app"
 rm -rf "$out"
@@ -34,8 +34,8 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>SlimmerLauncher</string>
   <key>CFBundleIconFile</key><string>app.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>$version</string>
-  <key>CFBundleShortVersionString</key><string>$version</string>
+  <key>CFBundleVersion</key><string>${version%%-*}</string>
+  <key>CFBundleShortVersionString</key><string>${version%%-*}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict>

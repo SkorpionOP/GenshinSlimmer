@@ -7,7 +7,7 @@ namespace SlimmerLauncher;
 
 public enum DialogChoice { Cancel, Primary, Secondary }
 
-/// <summary>Small modal prompt; the macOS counterpart of WinUI's ContentDialog.</summary>
+/// <summary>Small modal prompt; styled like the rest of the app.</summary>
 public static class Dialog
 {
     public static async Task<DialogChoice> ShowAsync(Visual owner, string title, string message,
@@ -24,7 +24,7 @@ public static class Dialog
             CanResize = false,
             ShowInTaskbar = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = new SolidColorBrush(Color.Parse("#161B22")),
+            Background = new SolidColorBrush(Color.Parse("#1A2547")),
             Content = new StackPanel
             {
                 Margin = new Thickness(22, 20),
@@ -32,7 +32,7 @@ public static class Dialog
                 Children =
                 {
                     new TextBlock { Text = title, FontSize = 17, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap },
-                    new TextBlock { Text = message, FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#C9D1D9")) },
+                    new TextBlock { Text = message, FontSize = 13, TextWrapping = TextWrapping.Wrap, Foreground = new SolidColorBrush(Color.Parse("#C6D0E8")) },
                     buttons
                 }
             }
@@ -49,7 +49,7 @@ public static class Dialog
 
         Add(cancel, DialogChoice.Cancel);
         Add(secondary, DialogChoice.Secondary);
-        Add(primary, DialogChoice.Primary, "blue");
+        Add(primary, DialogChoice.Primary, "main");
 
         return await window.ShowDialog<DialogChoice?>(parent) ?? DialogChoice.Cancel;
     }

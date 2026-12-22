@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
+using SlimmerLauncher.Models;
 using SlimmerLauncher.Services;
 
 namespace SlimmerLauncher;
@@ -15,7 +16,7 @@ public static class GameGuard
             if (await WhyBlockedAsync(gamePath, yaaglMustBeClosed, allowPendingPatch) is { } reason)
             {
                 App.Logger.Info($"{actionName} blocked: {reason}");
-                await Dialog.ShowAsync(owner, $"{actionName} Is Not Safe Right Now", reason);
+                await Dialog.ShowAsync(owner, $"Can't {actionName} right now", reason);
                 return;
             }
             await action();
@@ -23,22 +24,34 @@ public static class GameGuard
         catch (Exception ex)
         {
             App.Logger.Info($"{actionName} failed: {ex}");
-            string hint = ex is UnauthorizedAccessException
+            string hint = ex is UnauthorizedAccessException && Platform.IsMac
                 ? "\n\nmacOS denied access to the game folder. Allow SlimmerLauncher under System Settings > Privacy & Security > Files and Folders (or Full Disk Access)."
                 : "";
-            await Dialog.ShowAsync(owner, $"{actionName} Failed", ex.Message + hint);
+            await Dialog.ShowAsync(owner, $"Couldn't {actionName}", ex.Message + hint);
         }
     }
 
     public static async Task<string?> WhyBlockedAsync(string gamePath, bool yaaglMustBeClosed, bool allowPendingPatch)
     {
-        if (await YaaglService.IsGameRunningAsync())
+        if (await Platform.IsGameRunningAsync())
             return "Genshin Impact is running. Close the game first.";
-        if (!allowPendingPatch && YaaglService.HasPendingPatch(gamePath))
+        if (Platform.IsMac && !allowPendingPatch && YaaglService.HasPendingPatch(gamePath))
             return "Yaagl still has some game files swapped out from the last session. Open Yaagl once so it can restore them, quit it, then try again.";
         if (yaaglMustBeClosed && await YaaglService.IsYaaglRunningAsync())
             return "Yaagl is open. Quit it first so both launchers don't write to the game folder at the same time.";
         return null;
+    }
+
+    /// <summary>Stops an update that would fill the disk. Every changed file is staged in full before it replaces the old one.</summary>
+    public static void RequireFreeSpace(string gamePath, UpdatePlan plan)
+    {
+        long needed = plan.Operations.Where(o => o.OperationKind is "Patch" or "DownloadOver").Sum(o => o.TargetSize);
+        string staging = Path.Combine(gamePath, "_slimmer_staging");
+        if (Directory.Exists(staging)) needed -= new DirectoryInfo(staging).EnumerateFiles().Sum(f => f.Length); // resuming
+        needed = Math.Max(needed, 0) + (1L << 30);
+        long free = new DriveInfo(Path.GetFullPath(gamePath)).AvailableFreeSpace;
+        if (free < needed)
+            throw new IOException($"This update needs about {SlimmerEngine.FormatBytes(needed)} of free space while it runs, and the drive has {SlimmerEngine.FormatBytes(free)}. Free up space and try again.");
     }
 
     /// <summary>Keeps the Mac from idle-sleeping during a long download. The child exits with us even if we crash.</summary>

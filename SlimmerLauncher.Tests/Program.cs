@@ -157,20 +157,36 @@ void Screenshots(string dir)
 {
     Directory.CreateDirectory(dir);
     CreateInstall("7.2.0");
+    // Sparse-ish sample files so the storage strip has something to show.
+    var samples = new (string Name, int Mb)[] { ("Cs_LiYue_1.usm", 9), ("Cs_Inazuma_1.usm", 12), ("Cs_Sumeru_1.usm", 14), ("Cs_Fontaine_1.usm", 16), ("Cs_Natlan_1.usm", 11),
+        ("Cs_NodKrai_1.usm", 7), ("Cs_AQ7008.usm", 10), ("Cs_AQ7033_Extra.usm", 5), ("Cs_EQ_1.usm", 4), ("Cs_Fontaine_Boy.usm", 6), ("Cs_Fontaine_Girl.usm", 6) };
+    foreach (var (name, mb) in samples) File.WriteAllBytes(Path.Combine(video, name), new byte[mb << 20]);
+    File.WriteAllBytes(Path.Combine(video, "Cs_102_Mengde.usm"), []);
+
     AppBuilder.Configure<App>().UseSkia().WithInterFont()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
     var w = new MainWindow();
-    w.FindControl<TextBox>("TxtGamePath")!.Text = game;
-    w.Show();
-    w.RefreshAllViews();
-    var nav = w.FindControl<ListBox>("NavList")!;
-    for (int page = 0; page < 4; page++)
+    void Shoot(string name, int ms)
     {
-        nav.SelectedIndex = page;
         var until = Stopwatch.StartNew();
-        while (until.ElapsedMilliseconds < 2500) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
+        while (until.ElapsedMilliseconds < ms) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(20); }
         using var frame = w.CaptureRenderedFrame();
-        frame?.Save(Path.Combine(dir, $"page{page + 1}.png"));
-        Check(frame != null, $"page {page + 1} rendered");
+        frame?.Save(Path.Combine(dir, name + ".png"));
+        Check(frame != null, $"{name} rendered");
     }
+    w.Show();
+    w.SetGamePath("");
+    Shoot("0-no-game", 800);
+    w.SetGamePath(game);
+    string[] pages = ["1-play", "2-space", "3-hotfixes", "4-activity"];
+    for (int i = 0; i < pages.Length; i++)
+    {
+        w.ShowPage(i);
+        Shoot(pages[i], i == 0 ? 4000 : 600);
+    }
+    w.Width = 900; w.Height = 620;
+    w.ShowPage(0);
+    Shoot("5-play-small", 600);
+    w.ShowPage(1);
+    Shoot("6-space-small", 600);
 }
