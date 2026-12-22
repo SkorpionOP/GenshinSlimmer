@@ -210,8 +210,8 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
         {
             string type = match.Groups["type"].Value.ToUpperInvariant();
             string num = match.Groups["num"].Value;
-            // Group scenes belonging to the same quest act (first 4 digits of ID).
-            string actId = num.Length >= 4 ? num[..4] : num;
+            // Use the exact 5-digit quest ID when present so unrelated quests never collide.
+            string actId = num.Length >= 5 ? num[..5] : num;
             string key = $"{type}{actId}";
             string kind = type switch
             {
@@ -222,9 +222,7 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
                 _ => "Quest"
             };
             string? tag = ExtractReadableTag(fileName);
-            string label = FriendlyQuestNames.TryGetValue(key, out var known) ? known
-                : tag != null ? $"{tag} ({key})"
-                : $"{kind} Quest {key}";
+            string label = tag != null ? $"{tag} ({key})" : $"{kind} {key}";
             return (key, label, kind);
         }
 
@@ -250,27 +248,6 @@ public sealed class SpaceRow(RegionCategoryRow row) : INotifyPropertyChanged
         if (raw.All(char.IsUpper)) return null;
         return CamelSplitRegex.Replace(raw, " ").Trim();
     }
-
-    private static readonly Dictionary<string, string> FriendlyQuestNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ["AQ7008"] = "Snezhnaya 7.0 Archon Quest",
-        ["AQ7009"] = "Snezhnaya 7.0 Act II",
-        ["AQ7013"] = "Snezhnaya 7.1 Archon Quest",
-        ["AQ7017"] = "Snezhnaya 7.1 Act II",
-        ["AQ7019"] = "Snezhnaya 7.2 Archon Quest",
-        ["AQ7020"] = "Snezhnaya 7.2 Act II",
-        ["AQ7023"] = "Snezhnaya 7.2 Act III",
-        ["AQ7025"] = "Snezhnaya 7.2 Interlude",
-        ["AQ7031"] = "Snezhnaya 7.2 Finale",
-        ["AQ7033"] = "Snezhnaya 7.3 Archon Quest",
-        ["AQ7034"] = "Snezhnaya 7.3 Act II",
-        ["AQ7035"] = "Snezhnaya 7.3 Act III",
-        ["AQ7036"] = "Snezhnaya 7.3 Act IV",
-        ["AQ7037"] = "Snezhnaya 7.3 Finale",
-        ["LQ1101"] = "Liyue Story Quest (Shenhe)",
-        ["LQ1203"] = "Inazuma Story Quest (Yae Miko)",
-        ["LD1303"] = "Sumeru Legend Quest"
-    };
 
     public event PropertyChangedEventHandler? PropertyChanged;
 }
