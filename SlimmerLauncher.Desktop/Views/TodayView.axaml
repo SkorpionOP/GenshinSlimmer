@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SlimmerLauncher"
+             x:Class="SlimmerLauncher.Views.TodayView">
+  <ScrollViewer>
+    <StackPanel Margin="38,14,34,22" Spacing="14">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2">
+          <TextBlock Text="Today" Classes="title" FontSize="34"/>
+          <TextBlock Classes="note" Text="Resets, resin and codes at a glance."/>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <TextBlock Classes="note" Text="Server" VerticalAlignment="Center"/>
+          <ComboBox x:Name="CmbServer" MinWidth="150" AutomationProperties.Name="Server"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <app:Glass Radius="22" Padding="22,18">
+          <StackPanel Spacing="14">
+            <TextBlock Text="Original Resin" Classes="heading"/>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock x:Name="LblResin" FontFamily="{StaticResource Display}" FontSize="52" Foreground="{DynamicResource Ink}"/>
+              <TextBlock Text="/ 200" FontSize="16" Foreground="{DynamicResource InkSoft}" VerticalAlignment="Bottom" Margin="0,0,0,10"/>
+            </StackPanel>
+            <ProgressBar x:Name="ResinBar" Maximum="200" Height="8" CornerRadius="4" Foreground="#6CB8FF" Background="#33808080"/>
+            <TextBlock x:Name="LblResinFull" Classes="note"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <NumericUpDown x:Name="NumResin" Minimum="0" Maximum="200" Increment="20" FormatString="0" VerticalContentAlignment="Center" Watermark="Resin you have now"/>
+              <Button Grid.Column="1" Content="Set resin" Click="BtnResin_Click"/>
+            </Grid>
+          </StackPanel>
+        </app:Glass>
+        <app:Glass Grid.Column="1" Radius="22" Padding="22,18">
+          <StackPanel Spacing="16">
+            <TextBlock Text="Next resets" Classes="heading"/>
+            <ItemsControl x:Name="ResetList">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="16"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="app:StatLine">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Label}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/>
+                      <TextBlock Text="{Binding Tip}" Classes="note" FontSize="12"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Gold}" VerticalAlignment="Center"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </app:Glass>
+      </Grid>
+
+      <app:Glass Radius="22" Padding="22,18">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel>
+              <TextBlock Text="Redemption codes" Classes="heading"/>
+              <TextBlock x:Name="LblCodes" Classes="note" FontSize="12"/>
+            </StackPanel>
+            <Button x:Name="BtnCodes" Grid.Column="1" Content="Check again" Click="BtnCodes_Click"/>
+          </Grid>
+          <ItemsControl x:Name="CodeList">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="app:GiftCode">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Opacity="{Binding Fade}">
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Code}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/>
+                    <TextBlock Text="{Binding Detail}" Classes="note" FontSize="12"/>
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="quiet" Content="{Binding MarkText}" Tag="{Binding}" Click="BtnMark_Click"/>
+                  <Button Grid.Column="2" Content="Redeem" Tag="{Binding}" Click="BtnRedeem_Click" ToolTip.Tip="Opens HoYoverse's gift page with the code filled in"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </app:Glass>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

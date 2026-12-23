@@ -33,10 +33,11 @@ public partial class MainWindow : Window
         };
         PropertyChanged += (_, e) => { if (e.Property == OffScreenMarginProperty) Root.Margin = OffScreenMargin; };
 
-        Control[] pages = [PlayPage, SpacePage, HotfixPage, WishPage, ActivityPage];
+        Control[] pages = [PlayPage, SpacePage, HotfixPage, WishPage, TodayPage, ActivityPage];
         NavList.SelectionChanged += (_, _) =>
         {
             for (int i = 0; i < pages.Length; i++) pages[i].IsVisible = i == NavList.SelectedIndex;
+            TodayPage.SetActive(TodayPage.IsVisible, WishPage.Uid);
         };
         TxtGamePath.LostFocus += (_, _) => ApplyTypedPath();
         TxtGamePath.KeyDown += (_, e) => { if (e.Key == Key.Enter) ApplyTypedPath(); };
@@ -137,11 +138,15 @@ public partial class MainWindow : Window
             app.Resources["Ink"] = new SolidColorBrush(Color.Parse(light ? "#23172B" : "#FFFFFF"));
             app.Resources["InkMuted"] = new SolidColorBrush(Color.Parse(light ? "#4E3E59" : "#E6DFF0"));
             app.Resources["InkSoft"] = new SolidColorBrush(Color.Parse(light ? "#6D5B78" : "#C9BEDA"));
+            app.Resources["Panel"] = new SolidColorBrush(Color.Parse(light ? "#D6FFFAFC" : "#D01A1230"));
+            app.Resources["PanelChecked"] = new SolidColorBrush(Color.Parse(light ? "#E6FFDCE5" : "#D0451A38"));
             app.Resources["Gold"] = new SolidColorBrush(Color.Parse(light ? "#B07A1C" : "#FFD479"));
         }
         ThemeIcon.Data = Geometry.Parse(light
             ? "M12,7 A5,5 0 1 0 12,17 A5,5 0 1 0 12,7 Z M11,1 H13 V4 H11 Z M11,20 H13 V23 H11 Z M1,11 H4 V13 H1 Z M20,11 H23 V13 H20 Z"
             : "M12,3 A9,9 0 1 0 21,12 A7,7 0 0 1 12,3 Z");
         Backdrop.RefreshTheme();
+        WishPage.Refresh();
+        WishPage.RedrawChart();
     }
 }

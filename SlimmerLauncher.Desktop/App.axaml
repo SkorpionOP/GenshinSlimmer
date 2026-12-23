@@ -17,6 +17,8 @@
     <SolidColorBrush x:Key="RoseWash" Color="#48E8436A"/>
     <SolidColorBrush x:Key="BorderSoft" Color="#3DFFFFFF"/>
     <SolidColorBrush x:Key="BorderHover" Color="#70FFFFFF"/>
+    <SolidColorBrush x:Key="Panel" Color="#D01A1230"/>
+    <SolidColorBrush x:Key="PanelChecked" Color="#D0451A38"/>
     <SolidColorBrush x:Key="Ink" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="InkMuted" Color="#E6DFF0"/>
     <SolidColorBrush x:Key="InkSoft" Color="#C9BEDA"/>
@@ -40,7 +42,7 @@
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#801A1230"/>
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#38FFFFFF"/>
     <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#40FFFFFF"/>
     <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#44FFFFFF"/>
@@ -59,23 +61,23 @@
 
     <Style Selector="Window">
       <Setter Property="Background" Value="{StaticResource Canvas}"/>
-      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="FontSize" Value="14"/>
     </Style>
     <Style Selector="TextBlock.title">
       <Setter Property="FontFamily" Value="{StaticResource Display}"/>
       <Setter Property="FontSize" Value="36"/>
-      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="TextBlock.heading">
       <Setter Property="FontSize" Value="16"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="TextBlock.note">
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="LineHeight" Value="19"/>
-      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
@@ -88,14 +90,14 @@
       <Setter Property="Background" Value="#2DFFFFFF"/>
       <Setter Property="BorderBrush" Value="#55FFFFFF"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontWeight" Value="Medium"/>
     </Style>
     <Style Selector="Button:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#48FFFFFF"/>
       <Setter Property="BorderBrush" Value="#88FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="Button:disabled /template/ ContentPresenter">
       <Setter Property="Background" Value="#14FFFFFF"/>
@@ -133,22 +135,22 @@
       <Setter Property="Background" Value="#38FF5A7A"/>
       <Setter Property="BorderBrush" Value="#66FF99B0"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <Style Selector="Button.soft:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#55FF5A7A"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
 
     <Style Selector="Button.quiet">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}"/>
     </Style>
     <Style Selector="Button.quiet:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#22FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
 
     <Style Selector="Button.hero">
@@ -178,14 +180,14 @@
       <Setter Property="CornerRadius" Value="14"/>
       <Setter Property="Background" Value="#24FFFFFF"/>
       <Setter Property="BorderBrush" Value="#48FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
 
     <Style Selector="ComboBox">
       <Setter Property="CornerRadius" Value="14"/>
       <Setter Property="Background" Value="#24FFFFFF"/>
       <Setter Property="BorderBrush" Value="#48FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
 
     <!-- Segmented Liquid Glass pill control -->
@@ -204,16 +206,16 @@
       <Setter Property="CornerRadius" Value="99"/>
       <Setter Property="FontSize" Value="13"/>
       <Setter Property="FontWeight" Value="Medium"/>
-      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}"/>
       <Setter Property="Cursor" Value="Hand"/>
     </Style>
     <Style Selector="ListBox.choice ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#26FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="ListBox.choice ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#42FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
@@ -227,7 +229,7 @@
     <Style Selector="ListBox.topnav ListBoxItem">
       <Setter Property="Padding" Value="16,9"/>
       <Setter Property="CornerRadius" Value="99"/>
-      <Setter Property="Foreground" Value="{StaticResource InkMuted}"/>
+      <Setter Property="Foreground" Value="{DynamicResource InkMuted}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="FontSize" Value="13.5"/>
@@ -243,11 +245,11 @@
     </Style>
     <Style Selector="ListBox.topnav ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#26FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Style>
     <Style Selector="ListBox.topnav ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="#46FFFFFF"/>
-      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
 
@@ -286,16 +288,16 @@
     <Style Selector="ToggleButton.nation:pointerover"><Setter Property="RenderTransform" Value="translateY(-3px)"/></Style>
     <Style Selector="ToggleButton.nation:disabled"><Setter Property="Opacity" Value="0.48"/></Style>
     <Style Selector="ToggleButton.nation Border.card">
-      <Setter Property="Background" Value="#24FFFFFF"/>
+      <Setter Property="Background" Value="{DynamicResource Panel}"/>
       <Setter Property="BorderBrush" Value="#48FFFFFF"/>
       <Setter Property="BorderThickness" Value="1.25"/>
     </Style>
     <Style Selector="ToggleButton.nation:pointerover Border.card">
-      <Setter Property="Background" Value="#34FFFFFF"/>
+      <Setter Property="Background" Value="{DynamicResource Panel}"/>
       <Setter Property="BorderBrush" Value="#88FFFFFF"/>
     </Style>
     <Style Selector="ToggleButton.nation:checked Border.card">
-      <Setter Property="Background" Value="#38FF4F75"/>
+      <Setter Property="Background" Value="{DynamicResource PanelChecked}"/>
       <Setter Property="BorderBrush" Value="#99FFB3C6"/>
       <Setter Property="BorderThickness" Value="1.5"/>
     </Style>
@@ -320,5 +322,23 @@
         </Animation>
       </Style.Animations>
     </Style>
+
+    <!-- Wishes page -->
+    <Style Selector="TextBlock.column"><Setter Property="FontSize" Value="12"/><Setter Property="Foreground" Value="{DynamicResource InkSoft}"/></Style>
+    <Style Selector="TextBlock.cell"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource InkMuted}"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style Selector="ListBox.banners, ListBox.rows"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="ListBox.banners ListBoxItem">
+      <Setter Property="Padding" Value="18,14"/><Setter Property="Margin" Value="0,0,12,0"/><Setter Property="CornerRadius" Value="20"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="BorderBrush" Value="#2EFFFFFF"/>
+    </Style>
+    <Style Selector="ListBox.banners ListBoxItem:nth-last-child(1)"><Setter Property="Margin" Value="0"/></Style>
+    <Style Selector="ListBox.banners ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource Panel}"/></Style>
+    <Style Selector="ListBox.banners ListBoxItem:pointerover"><Setter Property="BorderBrush" Value="#77FFFFFF"/></Style>
+    <Style Selector="ListBox.banners ListBoxItem:selected"><Setter Property="BorderBrush" Value="{DynamicResource Gold}"/></Style>
+    <Style Selector="ListBox.rows ListBoxItem"><Setter Property="Padding" Value="12,5"/><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="CornerRadius" Value="10"/></Style>
+    <Style Selector="ListBox.rows ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent"/></Style>
+    <Style Selector="ListBox.rows ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#1F808080"/></Style>
+    <Style Selector="Button.tile"><Setter Property="Padding" Value="4"/><Setter Property="CornerRadius" Value="16"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="Transparent"/></Style>
+    <Style Selector="NumericUpDown"><Setter Property="ClipToBounds" Value="True"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Background" Value="#24808080"/><Setter Property="BorderBrush" Value="#48808080"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
   </Application.Styles>
 </Application>

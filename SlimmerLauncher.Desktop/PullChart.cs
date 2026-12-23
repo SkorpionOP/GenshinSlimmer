@@ -23,9 +23,9 @@ public sealed class PullChart : Control
         }
     };
     private static readonly IPen LinePen = new Pen(new SolidColorBrush(Color.Parse("#FF7590")), 2.2, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
-    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#33FFFFFF")), 1);
+    private static readonly IPen GridPen = new Pen(new SolidColorBrush(Color.Parse("#40909090")), 1);
     private static readonly IBrush GoldBrush = new SolidColorBrush(Color.Parse("#FFD479"));
-    private static readonly IBrush LabelBrush = new SolidColorBrush(Color.Parse("#E6DFF0"));
+    private static IBrush LabelBrush => Rarity.Neutral;
 
     static PullChart() => AffectsRender<PullChart>(PointsProperty);
 

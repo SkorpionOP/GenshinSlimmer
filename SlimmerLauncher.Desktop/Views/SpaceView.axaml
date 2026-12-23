@@ -61,7 +61,7 @@
     </ScrollViewer>
 
     <!-- Floating Liquid Glass bottom action capsule -->
-    <app:Glass Grid.Row="2" Radius="28" Padding="24,15" Tint="#30FFFFFF">
+    <app:Glass Grid.Row="2" Radius="28" Padding="24,15">
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="18">
         <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
           <Panel Width="44" Height="44">

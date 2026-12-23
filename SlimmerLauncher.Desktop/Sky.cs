@@ -80,7 +80,7 @@ public sealed class Sky : Control
                 c.DrawImage(art, new Rect(0, 0, imgW, imgH), dest);
 
             // Subtle veil adjusts cleanly for Dark vs Light Liquid Glass mode.
-            c.FillRectangle(new SolidColorBrush(Color.Parse(_lightMode ? "#7CF8EFF5" : "#24120B20")), all);
+            c.FillRectangle(new SolidColorBrush(Color.Parse(_lightMode ? "#A8F8EFF5" : "#5C120B24")), all);
             return;
         }
 
@@ -122,8 +122,10 @@ public sealed class Sky : Control
 /// </summary>
 public sealed class Glass : Decorator
 {
+    // Dark ink rather than white: white glass over this artwork left the text unreadable.
+    private static readonly Color DarkTint = Color.Parse("#C21A1230"), LightTint = Color.Parse("#D6FFFAFC");
     public static readonly StyledProperty<double> RadiusProperty = AvaloniaProperty.Register<Glass, double>(nameof(Radius), 26);
-    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), Color.Parse("#2BFFFFFF"));
+    public static readonly StyledProperty<Color> TintProperty = AvaloniaProperty.Register<Glass, Color>(nameof(Tint), DarkTint);
 
     private static readonly IBrush ConvexSheen = new LinearGradientBrush
     {
@@ -131,8 +133,8 @@ public sealed class Glass : Decorator
         EndPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
         GradientStops =
         {
-            new GradientStop(Color.Parse("#45FFFFFF"), 0),
-            new GradientStop(Color.Parse("#14FFFFFF"), 0.30),
+            new GradientStop(Color.Parse("#1CFFFFFF"), 0),
+            new GradientStop(Color.Parse("#08FFFFFF"), 0.30),
             new GradientStop(Color.Parse("#00FFFFFF"), 0.58),
             new GradientStop(Color.Parse("#120A0514"), 1)
         }
@@ -144,10 +146,10 @@ public sealed class Glass : Decorator
         EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
         GradientStops =
         {
-            new GradientStop(Color.Parse("#D8FFFFFF"), 0),
-            new GradientStop(Color.Parse("#55FFFFFF"), 0.32),
-            new GradientStop(Color.Parse("#35FFB8CC"), 0.65),
-            new GradientStop(Color.Parse("#9EFFFFFF"), 1)
+            new GradientStop(Color.Parse("#66FFFFFF"), 0),
+            new GradientStop(Color.Parse("#2EFFFFFF"), 0.32),
+            new GradientStop(Color.Parse("#22FFB8CC"), 0.65),
+            new GradientStop(Color.Parse("#44FFFFFF"), 1)
         }
     }, 1.35);
 
@@ -191,6 +193,7 @@ public sealed class Glass : Decorator
         if (area.Width <= 0 || area.Height <= 0) return;
 
         var outer = area.Deflate(0.7);
+        double Radius = Math.Min(this.Radius, outer.Height / 2); // a larger radius would draw an ellipse
         var shadowRect = new Rect(outer.X, outer.Y + 3, outer.Width, outer.Height);
         context.DrawRectangle(null, AmbientShadow, shadowRect, Radius, Radius);
 
@@ -201,8 +204,8 @@ public sealed class Glass : Decorator
                 using (context.PushRenderOptions(new RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
                     context.DrawImage(blurred, new Rect(blurred.Size), new Rect(_sky.Bounds.Size).Translate(-_origin));
 
-            var effectiveTint = Sky.IsLightMode && Tint == Color.Parse("#2BFFFFFF")
-                ? Color.Parse("#6EFFFFFF")
+            var effectiveTint = Sky.IsLightMode && Tint == DarkTint
+                ? LightTint
                 : Tint;
             context.FillRectangle(new SolidColorBrush(effectiveTint), outer);
             context.FillRectangle(ConvexSheen, outer);

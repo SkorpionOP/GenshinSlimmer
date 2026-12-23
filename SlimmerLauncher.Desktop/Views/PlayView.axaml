@@ -12,15 +12,15 @@
           <Border HorizontalAlignment="Left" CornerRadius="99" Background="#2EFFFFFF" BorderBrush="#66FFFFFF" BorderThickness="1" Padding="14,6">
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Ellipse x:Name="VersionDot" Width="8" Height="8" VerticalAlignment="Center" Fill="#FFD479"/>
-              <TextBlock x:Name="LblVersion" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+              <TextBlock x:Name="LblVersion" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
             </StackPanel>
           </Border>
-          <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="58" LineHeight="60" TextWrapping="Wrap" Foreground="#FFFFFF" Margin="-2,0,0,0">
+          <TextBlock Text="Genshin Impact" FontFamily="{StaticResource Display}" FontSize="58" LineHeight="74" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Margin="-2,0,0,0">
             <TextBlock.Effect>
               <DropShadowEffect OffsetX="0" OffsetY="3" BlurRadius="16" Color="#180820" Opacity="0.45"/>
             </TextBlock.Effect>
           </TextBlock>
-          <TextBlock x:Name="LblHint" Classes="note" FontSize="15" Foreground="#F0E8F8"/>
+          <TextBlock x:Name="LblHint" Classes="note" FontSize="15" Foreground="{DynamicResource InkMuted}"/>
         </StackPanel>
 
         <!-- Primary Launch Capsule -->
@@ -47,14 +47,14 @@
               <ProgressBar x:Name="ProgUpdate" Maximum="100" Height="8" CornerRadius="4"/>
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <TextBlock x:Name="LblProgress" Classes="note" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                <TextBlock x:Name="LblSpeed" Grid.Column="1" Classes="note" Foreground="#FFFFFF"/>
+                <TextBlock x:Name="LblSpeed" Grid.Column="1" Classes="note" Foreground="{DynamicResource Ink}"/>
               </Grid>
             </StackPanel>
 
             <Border Height="1" Background="#30FFFFFF" Margin="0,2"/>
             <WrapPanel x:Name="PnlOptions" ItemSpacing="20" LineSpacing="10">
               <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Text="New cutscenes:" VerticalAlignment="Center" FontSize="13" Foreground="{StaticResource InkMuted}"/>
+                <TextBlock Text="New cutscenes:" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource InkMuted}"/>
                 <ComboBox x:Name="CmbTraveler" Width="160">
                   <ComboBoxItem Content="Both Travelers"/>
                   <ComboBoxItem Content="Aether only"/>
@@ -73,7 +73,7 @@
               <StackPanel Spacing="3" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="9">
                   <Ellipse x:Name="Dot" Width="10" Height="10" VerticalAlignment="Center" Fill="#FFD479"/>
-                  <TextBlock x:Name="LblStorage" FontSize="22" FontWeight="Bold" Foreground="#FFFFFF" VerticalAlignment="Center"/>
+                  <TextBlock x:Name="LblStorage" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock x:Name="LblStorageDetail" Classes="note" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
               </StackPanel>

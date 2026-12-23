@@ -3,6 +3,8 @@ using Avalonia.VisualTree;
 using SlimmerLauncher.Views;
 // Self-contained checks for the shared engine on a throw-away fake install.
 //   dotnet run                       offline checks
+//   dotnet run -- --wishes           only the wish history checks
+//   dotnet run -- --wish-shots <dir> <data>  renders the Wishes and Today pages from a COPY of an app data folder
 //   dotnet run -- --live             also runs a real (tiny) update against HoYoverse's CDN
 //   dotnet run -- --shots <dir>      also renders every page to PNG (writes SlimmerLauncher's settings file!)
 using System.Diagnostics;
@@ -21,6 +23,17 @@ void Check(bool ok, string what)
 {
     Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {what}");
     if (!ok) failures++;
+}
+
+// Wish checks need no game install, so they can run by themselves.
+int wishShots = Array.IndexOf(args, "--wish-shots");
+await WishChecks.RunAsync(Check);
+int liveWishes = Array.IndexOf(args, "--live-wishes");
+if (liveWishes >= 0) await LiveWishes(args[liveWishes + 1], args[liveWishes + 2]);
+if (args.Contains("--wishes") || liveWishes >= 0 || wishShots >= 0)
+{
+    if (wishShots >= 0) WishScreenshots(args[wishShots + 1], args[wishShots + 2]);
+    return failures == 0 ? 0 : 1;
 }
 
 const string RealMd5 = "0123456789abcdef0123456789abcdef";
@@ -243,6 +256,65 @@ async Task LivePatch()
     Console.WriteLine($"      live patch took {sw.Elapsed.TotalSeconds:F0}s");
 }
 
+// Removes the newest pulls from a COPY of a real history and syncs: exactly those pulls must come back.
+async Task LiveWishes(string dataDir, string gameDir)
+{
+    AppData.Dir = dataDir;
+    WishTrackerService.Http = new HttpClient();
+    (WishTrackerService.PageDelay, WishTrackerService.RetryDelay) = (TimeSpan.FromMilliseconds(300), TimeSpan.FromSeconds(2));
+    var before = WishTrackerService.Load(out _).Items;
+    var cut = before.OrderByDescending(i => i.Time, StringComparer.Ordinal).ThenByDescending(i => i.Id, StringComparer.Ordinal).Take(30).Select(i => i.Id).ToHashSet();
+    var db = new WishDatabase { Items = before.Where(i => !cut.Contains(i.Id)).ToList() };
+    var link = WishHistoryService.ExtractUrl(gameDir);
+    Console.WriteLine($"      {link.Candidates.Count} link(s) in the cache, last written {link.CacheUpdated}");
+    var r = await WishTrackerService.SyncAsync(link.Candidates, db, null, default);
+    if (r.Expired) { Console.WriteLine("SKIP  the wish link has expired"); return; }
+    Check(r.Error == null, $"live sync: {r.Error ?? $"{r.Added} added"}");
+    Check(cut.All(id => db.Items.Any(i => i.Id == id)) && db.Items.Select(i => i.Id).Distinct().Count() == db.Items.Count, "every removed pull came back, none twice");
+    Check(db.Items.All(i => i.Uid.Length > 0) && WishAnalysis.Accounts(db).Count == 1, "older records were matched to the account");
+    Console.WriteLine($"      {db.Items.Count - before.Count} pulls are newer than the saved history");
+}
+
+void WishScreenshots(string dir, string dataDir)
+{
+    Directory.CreateDirectory(dir);
+    AppData.Dir = dataDir;
+    AppBuilder.Configure<App>().UseSkia().WithInterFont()
+        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting();
+    AppData.AllowBackgroundWork = args.Contains("--online"); // portraits and codes; automatic sync stays off
+    CompanionState.Current.AutoSync = false;
+    var w = new MainWindow();
+    void Shoot(string name, int ms = 500)
+    {
+        var until = Stopwatch.StartNew();
+        while (until.ElapsedMilliseconds < ms) { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Thread.Sleep(15); }
+        using var frame = w.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(dir, name + ".png"));
+        Check(frame != null, $"{name} rendered");
+    }
+    T Find<T>(string name) where T : Control => w.GetVisualDescendants().OfType<T>().First(c => c.Name == name);
+    w.Show();
+    w.ShowPage(3); Shoot("w1-overview", args.Contains("--online") ? 6000 : 900);
+    var tabs = Find<ListBox>("Tabs");
+    Find<ListBox>("BannerList").SelectedIndex = 1; Shoot("w1b-weapon");
+    tabs.SelectedIndex = 1; Shoot("w2-history");
+    int rows = Find<ListBox>("HistoryList").ItemCount;
+    Find<ListBox>("RankFilter").SelectedIndex = 3; Shoot("w2b-everything");
+    Check(Find<ListBox>("HistoryList").ItemCount == WishTrackerService.Load(out _).Items.Count && rows > 0, "history lists every saved pull");
+    tabs.SelectedIndex = 2; Shoot("w3-collection");
+    var tile = Find<ItemsControl>("CollectionList").GetVisualDescendants().OfType<Button>().First();
+    tile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Shoot("w3b-from-tile", 200);
+    Check(tabs.SelectedIndex == 1 && Find<ListBox>("HistoryList").Items.OfType<PullRow>().All(p => p.Name == (string)tile.Tag!), "a collection tile opens its pulls");
+    tabs.SelectedIndex = 3; Shoot("w4-empty-plan", 100);
+    Find<NumericUpDown>("NumPrimos").Value = 12000; Shoot("w4-planner");
+    w.ShowPage(4); Shoot("w5-today", args.Contains("--online") ? 5000 : 300);
+    w.ShowPage(3); tabs.SelectedIndex = 0; w.Width = 1020; w.Height = 660; Shoot("w6-small");
+    w.Width = 1220; w.Height = 790;
+    Find<Button>("BtnTheme").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Shoot("w7-light");
+    w.ShowPage(0); Shoot("w8-light-play");
+    w.Close();
+}
+
 void Screenshots(string dir, string? inspect = null)
 {
     Directory.CreateDirectory(dir);
@@ -268,7 +340,7 @@ void Screenshots(string dir, string? inspect = null)
     w.SetGamePath("");
     Shoot("0-no-game", 800);
     w.SetGamePath(game);
-    string[] pages = ["1-play", "2-space", "3-hotfixes", "3b-wishes", "4-activity"];
+    string[] pages = ["1-play", "2-space", "3-hotfixes", "3b-wishes", "3c-today", "4-activity"];
     for (int i = 0; i < pages.Length; i++)
     {
         w.ShowPage(i);

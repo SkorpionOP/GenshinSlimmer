@@ -21,7 +21,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="x:String">
               <Grid ColumnDefinitions="82,24,*">
-                <TextBlock Text="{Binding Converter={x:Static views:ActivityView.TimeOf}}" FontFamily="Consolas, monospace" FontSize="12.5" Foreground="{StaticResource InkSoft}" VerticalAlignment="Top" Margin="0,9,0,6"/>
+                <TextBlock Text="{Binding Converter={x:Static views:ActivityView.TimeOf}}" FontFamily="Consolas, monospace" FontSize="12.5" Foreground="{DynamicResource InkSoft}" VerticalAlignment="Top" Margin="0,9,0,6"/>
                 <Panel Grid.Column="1">
                   <Rectangle Width="1.5" Fill="#44FFFFFF"/>
                   <Ellipse Width="8" Height="8" Fill="#FF5A7A" VerticalAlignment="Top" Margin="0,13,0,0"/>

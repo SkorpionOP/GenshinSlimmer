@@ -3,7 +3,11 @@ using System.Text.RegularExpressions;
 
 namespace SlimmerLauncher;
 
-public sealed record WishUrlResult(bool Success, string? Url, string? CacheVersion, DateTime? CacheUpdated, string Message);
+public sealed record WishUrlResult(bool Success, string? Url, string? CacheVersion, DateTime? CacheUpdated, string Message)
+{
+    /// <summary>Every distinct link in the cache, newest first. The cache reuses blocks, so the last one in the file can be an old one.</summary>
+    public IReadOnlyList<string> Candidates { get; init; } = [];
+}
 
 /// <summary>
 /// Reads Genshin Impact's Chromium web cache (data_2) to extract the latest wish history URL
@@ -60,25 +64,34 @@ public static partial class WishHistoryService
             }
 
             string text = Encoding.Latin1.GetString(bytes);
-            string? url = GachaUrlRegex().Matches(text).LastOrDefault()?.Value
-                ?? FallbackUrlRegex().Matches(text).LastOrDefault()?.Value;
-
-            if (string.IsNullOrWhiteSpace(url))
+            var links = FindLinks(text);
+            if (links.Count == 0)
                 return new WishUrlResult(false, null, version, updated,
-                    $"Found cache {version}, but no wish URL inside it. Open Wish History in-game (flip to page 2 if needed) and click Copy again.");
-
-            // Trim any trailing Chromium cache marker characters.
-            url = url.TrimEnd('\0', ' ', '\t', '\r', '\n', ')', ']', '}', ',');
-            if (!url.Contains("authkey=", StringComparison.OrdinalIgnoreCase))
-                return new WishUrlResult(false, null, version, updated,
-                    $"Found cache {version}, but the wish auth link was incomplete or expired. Open Wish History in-game and try again.");
+                    "The game's web cache has no usable wish link. Open Wish History in the game, then sync again.");
+            string url = links[0];
 
             return new WishUrlResult(true, url, version, updated,
-                $"Ready! Extracted from cache {version} (updated {updated:MMM d, HH:mm}).");
+                $"Ready! Extracted from cache {version} (updated {updated:MMM d, HH:mm}).") { Candidates = links };
         }
         catch (Exception ex)
         {
             return new WishUrlResult(false, null, version, updated, $"Couldn't read web cache: {ex.Message}");
         }
+    }
+
+    internal static List<string> FindLinks(string text) =>
+        GachaUrlRegex().Matches(text).Concat(FallbackUrlRegex().Matches(text))
+            .Select(m => (Url: m.Value.TrimEnd(')', ']', '}', ','), m.Index))
+            .Where(l => l.Url.Contains("authkey=", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(l => long.TryParse(Param(l.Url, "timestamp"), out long t) ? t : 0).ThenByDescending(l => l.Index)
+            .DistinctBy(l => Param(l.Url, "authkey")).Select(l => l.Url).Take(5).ToList();
+
+    private static string Param(string url, string name)
+    {
+        int at = url.IndexOf(name + "=", StringComparison.OrdinalIgnoreCase);
+        if (at < 0) return "";
+        at += name.Length + 1;
+        int end = url.IndexOfAny(['&', '#'], at);
+        return end < 0 ? url[at..] : url[at..end];
     }
 }

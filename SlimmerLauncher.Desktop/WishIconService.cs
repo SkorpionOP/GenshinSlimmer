@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+using System.ComponentModel;
 using System.Net.Http;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -7,128 +7,102 @@ using Avalonia.Threading;
 
 namespace SlimmerLauncher;
 
-/// <summary>
-/// Fetches and locally caches 5★ character and weapon portrait icons from the Genshin Impact Wiki API
-/// in a single batched request. Cached icons load instantaneously offline on every future launch.
-/// </summary>
+/// <summary>The one shared portrait of a character or weapon. Every row that shows it updates when it arrives.</summary>
+public sealed class IconSlot(string name, string itemType)
+{
+    public string Name => name;
+    public string ItemType => itemType;
+    public Bitmap? Image { get; private set; }
+    internal bool Requested;
+    public event Action? Changed;
+    internal void Set(Bitmap image) { Image = image; Changed?.Invoke(); }
+}
+
+/// <summary>Portraits from the Genshin Impact Wiki, cached on disk so they also work offline.</summary>
 public static partial class WishIconService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
-    private static readonly ConcurrentDictionary<string, Bitmap?> MemoryCache = new(StringComparer.OrdinalIgnoreCase);
-    private static readonly string CacheDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SlimmerLauncher", "icons");
+    private static readonly Dictionary<string, IconSlot> Slots = new(StringComparer.OrdinalIgnoreCase); // UI thread only
+    private static string CacheDir => Path.Combine(AppData.Dir, "icons");
 
     static WishIconService() => Http.DefaultRequestHeaders.UserAgent.ParseAdd("SlimmerLauncher/1.2");
 
     [GeneratedRegex(@"[^a-zA-Z0-9_]")]
-    private static partial Regex SafeFileRegex();
+    private static partial Regex UnsafeChars();
 
-    private static string WikiTitle(string name, string itemType)
-    {
-        string clean = name.Trim().Replace(' ', '_');
-        return string.Equals(itemType, "Weapon", StringComparison.OrdinalIgnoreCase)
-            ? $"File:Weapon_{clean}.png"
-            : $"File:{clean}_Icon.png";
-    }
-
-    private static string LocalPath(string name, string itemType)
-    {
-        string safe = SafeFileRegex().Replace($"{itemType}_{name.Trim().Replace(' ', '_')}", "_");
-        return Path.Combine(CacheDir, safe + ".png");
-    }
-
-    /// <summary>Returns a cached Bitmap immediately if available, or null if it needs fetching.</summary>
-    public static Bitmap? TryGetCached(string name, string itemType)
+    public static IconSlot Slot(string name, string itemType)
     {
         string key = $"{itemType}:{name}";
-        if (MemoryCache.TryGetValue(key, out var existing)) return existing;
-
-        string path = LocalPath(name, itemType);
-        if (!File.Exists(path)) return null;
-        try
-        {
-            var bmp = new Bitmap(path);
-            MemoryCache[key] = bmp;
-            return bmp;
-        }
-        catch
-        {
-            return null;
-        }
+        if (!Slots.TryGetValue(key, out var slot)) Slots[key] = slot = new IconSlot(name, itemType);
+        return slot;
     }
 
-    /// <summary>Populates missing icons for a list of 5★ pulls in background batches.</summary>
-    public static async Task LoadIconsAsync(IReadOnlyList<FiveStarPull> pulls)
+    private static string FileFor(IconSlot s) => Path.Combine(CacheDir, UnsafeChars().Replace($"{s.ItemType}_{s.Name.Trim().Replace(' ', '_')}", "_") + ".png");
+    private static string TitleFor(IconSlot s) => s.ItemType.Equals("Weapon", StringComparison.OrdinalIgnoreCase) ? $"File:Weapon {s.Name}.png" : $"File:{s.Name} Icon.png";
+
+    /// <summary>Fills the slots from disk, then downloads the missing ones. Failed ones are retried on the next call.</summary>
+    public static async Task LoadAsync(IEnumerable<IconSlot> slots)
     {
-        var missing = new List<(FiveStarPull Pull, string Title, string Key, string FilePath)>();
-        foreach (var p in pulls)
+        var wanted = slots.Distinct().Where(s => s.Image == null && !s.Requested).ToList();
+        if (wanted.Count == 0) return;
+        foreach (var s in wanted) s.Requested = true;
+        try
         {
-            if (p.Icon != null) continue;
-            var cached = TryGetCached(p.Name, p.ItemType);
-            if (cached != null)
+            var missing = await Task.Run(() => wanted.Where(s => !ShowFromDisk(s)).ToList());
+            if (missing.Count == 0 || !AppData.AllowBackgroundWork) return;
+            Directory.CreateDirectory(CacheDir);
+            foreach (var chunk in missing.Chunk(25))
             {
-                Dispatcher.UIThread.Post(() => p.Icon = cached);
-                continue;
-            }
-            string key = $"{p.ItemType}:{p.Name}";
-            if (missing.Any(m => m.Key.Equals(key, StringComparison.OrdinalIgnoreCase))) continue;
-            missing.Add((p, WikiTitle(p.Name, p.ItemType), key, LocalPath(p.Name, p.ItemType)));
-        }
-
-        if (missing.Count == 0) return;
-        Directory.CreateDirectory(CacheDir);
-
-        // Batch up to 25 titles per MediaWiki API request.
-        foreach (var chunk in missing.Chunk(25))
-        {
-            try
-            {
-                string titles = string.Join("|", chunk.Select(c => c.Title));
-                string api = $"https://genshin-impact.fandom.com/api.php?action=query&titles={Uri.EscapeDataString(titles)}&prop=imageinfo&iiprop=url&iiurlwidth=96&format=json";
-                using var doc = JsonDocument.Parse(await Http.GetStringAsync(api));
-                if (!doc.RootElement.TryGetProperty("query", out var query) ||
-                    !query.TryGetProperty("pages", out var pages))
-                    continue;
-
-                // Map normalized title -> original request entry
-                var lookup = chunk.ToDictionary(c => c.Title.Replace('_', ' '), c => c, StringComparer.OrdinalIgnoreCase);
-                foreach (var pageProp in pages.EnumerateObject())
+                var urls = await FindUrlsAsync(chunk);
+                await Parallel.ForEachAsync(urls, new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (u, ct) =>
                 {
-                    var page = pageProp.Value;
-                    if (!page.TryGetProperty("title", out var titleEl) ||
-                        !page.TryGetProperty("imageinfo", out var infoArr) ||
-                        infoArr.GetArrayLength() == 0)
-                        continue;
-
-                    string title = titleEl.GetString() ?? "";
-                    if (!lookup.TryGetValue(title, out var target)) continue;
-
-                    var info = infoArr[0];
-                    // Prefer original PNG bytes (?format=original avoids WebP mismatch in Skia across platforms).
-                    string? url = info.TryGetProperty("url", out var urlEl) ? urlEl.GetString() : null;
-                    if (string.IsNullOrEmpty(url)) continue;
-                    string pngUrl = url.Contains("format=") ? url : $"{url}{(url.Contains('?') ? "&" : "?")}format=original";
-
                     try
                     {
-                        byte[] bytes = await Http.GetByteArrayAsync(pngUrl);
-                        if (bytes.Length < 8 || bytes[0] != 0x89 || bytes[1] != 0x50) continue; // verify PNG signature
-                        await File.WriteAllBytesAsync(target.FilePath, bytes);
-                        var bmp = new Bitmap(target.FilePath);
-                        MemoryCache[target.Key] = bmp;
-
-                        // Apply to ALL pulls sharing the same character/weapon name.
-                        var matching = pulls.Where(p => p.Name.Equals(target.Pull.Name, StringComparison.OrdinalIgnoreCase) &&
-                                                        p.ItemType.Equals(target.Pull.ItemType, StringComparison.OrdinalIgnoreCase)).ToList();
-                        Dispatcher.UIThread.Post(() =>
-                        {
-                            foreach (var m in matching) m.Icon = bmp;
-                        });
+                        byte[] bytes = await Http.GetByteArrayAsync(u.Url, ct);
+                        if (bytes.Length < 8 || bytes[0] != 0x89 || bytes[1] != 0x50) return; // only PNG
+                        string file = FileFor(u.Slot);
+                        await File.WriteAllBytesAsync(file + ".tmp", bytes, ct);
+                        File.Move(file + ".tmp", file, true);
+                        ShowFromDisk(u.Slot);
                     }
-                    catch { }
-                }
+                    catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException) { }
+                });
             }
-            catch { }
         }
+        catch (Exception ex) { App.Logger.Info($"Could not load portraits: {ex.Message}"); }
+        finally { foreach (var s in wanted) s.Requested = false; }
+    }
+
+    private static bool ShowFromDisk(IconSlot s)
+    {
+        string file = FileFor(s);
+        if (!File.Exists(file)) return false;
+        try
+        {
+            using var fs = File.OpenRead(file);
+            var bmp = Bitmap.DecodeToWidth(fs, 128);
+            Dispatcher.UIThread.Post(() => s.Set(bmp));
+            return true;
+        }
+        catch { return false; }
+    }
+
+    private static async Task<List<(IconSlot Slot, string Url)>> FindUrlsAsync(IconSlot[] chunk)
+    {
+        string titles = string.Join("|", chunk.Select(TitleFor));
+        using var doc = JsonDocument.Parse(await Http.GetStringAsync(
+            $"https://genshin-impact.fandom.com/api.php?action=query&titles={Uri.EscapeDataString(titles)}&prop=imageinfo&iiprop=url&iiurlwidth=128&format=json"));
+        var found = new List<(IconSlot, string)>();
+        if (!doc.RootElement.TryGetProperty("query", out var q) || !q.TryGetProperty("pages", out var pages)) return found;
+        var byTitle = chunk.ToDictionary(TitleFor, StringComparer.OrdinalIgnoreCase);
+        foreach (var page in pages.EnumerateObject())
+        {
+            if (!page.Value.TryGetProperty("imageinfo", out var info) || info.GetArrayLength() == 0
+                || !byTitle.TryGetValue(WishTrackerService.Text(page.Value, "title"), out var slot)) continue;
+            string url = WishTrackerService.Text(info[0], "thumburl") is { Length: > 0 } t ? t : WishTrackerService.Text(info[0], "url");
+            // Without format=original the CDN answers with WebP.
+            if (url.Length > 0) found.Add((slot, url + (url.Contains('?') ? "&" : "?") + "format=original"));
+        }
+        return found;
     }
 }

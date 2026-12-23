@@ -45,6 +45,10 @@
 
 ### SlimmerLauncher 1.2 beta (Windows and macOS)
 
+**Beyond slimming (1.2 beta 5):**
+- **Wishes:** every 3★, 4★ and 5★ pull with portraits, pity, 50/50 results and search; a collection view; a planner with real odds. Syncs by itself after you open Wish History in the game (More, Sync automatically). Keeps pulls after HoYoverse's 12-month limit, tells accounts apart, and imports and exports [UIGF](https://uigf.org).
+- **Today:** resin timer, server resets and active redemption codes from the Genshin Impact Wiki.
+
 One redesigned app for both systems, using the same engine as v1.1. It is a beta: a full game update has not been tested on macOS yet.
 
 **Windows:** download `SlimmerLauncher-*-windows-x64.exe` and run it. No installation needed.
